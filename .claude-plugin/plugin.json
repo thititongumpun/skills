@@ -1,7 +1,7 @@
 {
   "name": "skills",
   "version": "0.1.0",
-  "description": "Personal Claude Code skills \u2014 self-orchestrated task execution and more.",
+  "description": "Personal Claude Code skills \u2014 self-orchestrated task execution, Kafka/Confluent admin and dev, and more.",
   "author": {
     "name": "thititongumpun"
   },
@@ -10,9 +10,13 @@
   "keywords": [
     "engineering",
     "skills",
-    "orchestration"
+    "orchestration",
+    "kafka",
+    "confluent"
   ],
   "skills": [
-    "./skills/autopilot"
+    "./skills/autopilot",
+    "./skills/confluent-kafka-admin",
+    "./skills/confluent-kafka-developer"
   ]
 }
