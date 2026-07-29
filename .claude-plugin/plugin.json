@@ -26,5 +26,6 @@
   ],
   "commands": [
     "./commands/skills-doctor.md"
-  ]
+  ],
+  "hooks": "./hooks/hooks.json"
 }
