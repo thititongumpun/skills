@@ -15,7 +15,6 @@
     "confluent"
   ],
   "skills": [
-    "./skills/architecture-diagram",
     "./skills/autopilot",
     "./skills/confluent-kafka-admin",
     "./skills/confluent-kafka-developer",
