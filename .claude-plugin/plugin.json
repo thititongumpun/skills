@@ -20,6 +20,7 @@
     "./skills/confluent-kafka-developer",
     "./skills/explain-repo",
     "./skills/fetch-403",
+    "./skills/n8n-upgrade",
     "./skills/skills-doctor",
     "./skills/sync-skill-installs",
     "./skills/yolo"
