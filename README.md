@@ -115,6 +115,9 @@ tool).
   CDC / XStream and builds upgrade lists from release notes.
 - **fetch-403** — recover a page the fetcher was refused, without quietly
   falling back to memory.
+- **peekaboo-teams** — send / find / open a Microsoft Teams chat on macOS via
+  the Peekaboo CLI: search the chat, screenshot-verify header and draft, send,
+  restore the clipboard. macOS only.
 
 - **n8n-upgrade** — upgrade a self-hosted docker-compose n8n stack (n8n plus
   the `n8nio/runners` sidecar) to a pinned or latest stable tag: reads the
