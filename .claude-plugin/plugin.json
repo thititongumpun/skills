@@ -28,6 +28,7 @@
     "./skills/rabbitmq",
     "./skills/skills-doctor",
     "./skills/sync-skill-installs",
+    "./skills/thai",
     "./skills/yolo"
   ],
   "commands": [
