@@ -9,8 +9,8 @@ because the absolute paths below are re-resolved on every run).
   2. CodeGraph: official install.sh if missing, then `codegraph install -y --target auto`.
   3. codegraph-autoinit SessionStart hook -> ~/.local/bin, registered in Claude Code + Codex.
   4. Antigravity has no installer in either tool: add both MCP servers to its
-     mcp_config.json (native ~/.gemini/antigravity, plus the Windows-side one under WSL,
-     which reaches WSL through wsl.exe).
+     mcp_config.json (native ~/.gemini/antigravity, each T3 Code Antigravity provider home,
+     plus the Windows-side one under WSL, which reaches WSL through wsl.exe).
 
 Codex keeps a per-hook trust hash; a newly added hook waits for the user to approve it
 in Codex (/hooks). This script never writes that hash.
@@ -96,9 +96,8 @@ if node:
     cm_cli = str(cand) if cand.exists() else None
 
 
-def servers(wrap):
-    # native Antigravity: `codegraph install` already owns its entry (rewriting it would flip-flop)
-    s = {"codegraph": {"command": codegraph, "args": ["serve", "--mcp"]}} if wrap else {}
+def servers(wrap, with_codegraph=True):
+    s = {"codegraph": {"command": codegraph, "args": ["serve", "--mcp"]}} if with_codegraph else {}
     if node and cm_cli:
         s["context-mode"] = {"command": node, "args": [cm_cli, "server"]}
     if wrap:  # Windows app -> WSL binaries
@@ -106,19 +105,24 @@ def servers(wrap):
     return s
 
 
+# (config, wrap in wsl.exe, add codegraph). Native ~/.gemini/antigravity: `codegraph install`
+# already owns its codegraph entry (rewriting it would flip-flop every run).
 targets = []
 if (HOME / ".gemini/antigravity").is_dir():
-    targets.append((HOME / ".gemini/antigravity/mcp_config.json", False))
+    targets.append((HOME / ".gemini/antigravity/mcp_config.json", False, False))
+# T3 Code's Antigravity provider keeps its own home per account
+for prov in sorted((HOME / ".t3/userdata/providers/antigravity").glob("*/config")):
+    targets.append((prov / "mcp_config.json", False, True))
 if "microsoft" in os.uname().release.lower() and shutil.which("cmd.exe"):
     prof = subprocess.run(["cmd.exe", "/c", "echo %USERPROFILE%"], text=True,
                           capture_output=True, cwd="/mnt/c").stdout.strip()
     if prof:
         win = Path(subprocess.run(["wslpath", prof], text=True, capture_output=True).stdout.strip())
         if (win / ".gemini/antigravity").is_dir():
-            targets.append((win / ".gemini/antigravity/mcp_config.json", True))
-for cfg, wrap in targets:
+            targets.append((win / ".gemini/antigravity/mcp_config.json", True, True))
+for cfg, wrap, with_cg in targets:
     d = load_json(cfg)
-    want = servers(wrap)
+    want = servers(wrap, with_cg)
     if all(d.get("mcpServers", {}).get(k) == v for k, v in want.items()):
         print(f"= {cfg} up to date")
         continue

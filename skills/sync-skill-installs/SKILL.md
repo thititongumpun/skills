@@ -23,6 +23,14 @@ Inside the repo, run the whole thing, every time — a partial sync is how insta
 ```bash
 cd "$(git rev-parse --show-toplevel)"
 
+# 0. every pack to latest first: all Claude Code plugins, then the npx skill packs in
+#    ~/.agents/skills (superpowers, mattpocock, …). Before step 2, which overlays this
+#    repo's local source on top, so unpushed edits here win over GitHub.
+claude plugin marketplace update
+claude plugin list --json | python3 -c 'import json,sys; [print(p["id"]) for p in json.load(sys.stdin) if p.get("enabled")]' |
+  while read -r p; do claude plugin update "$p" </dev/null | tail -1; done
+npx -y skills@latest update -g
+
 # 1. never ship build artifacts or scratch fixtures
 find skills -name __pycache__ -type d -prune -exec rm -rf {} +
 
@@ -102,13 +110,19 @@ no repo needed) and is safe to rerun:
   `codegraph init` in the background for a git repo with no `.codegraph/` (never `$HOME`,
   `/`, `/mnt/*`); the `codegraph_*` tools appear from the next session.
 - **Antigravity** (no installer in either tool): adds context-mode to
-  `~/.gemini/antigravity/mcp_config.json`, and on WSL adds both servers to the Windows-side
+  `~/.gemini/antigravity/mcp_config.json`, both servers to each T3 Code Antigravity provider
+  home, and on WSL adds both servers to the Windows-side
   `%USERPROFILE%\.gemini\antigravity\mcp_config.json` via `wsl.exe -e <abs path>`.
   Paths are re-resolved each run, so rerun after an nvm/node change.
 
 Report the PASS/SKIPPED table and any `PROBLEMS`. Tell the user: restart every agent;
 a new Codex hook waits for approval in Codex (`/hooks`) — never write its trust hash.
 Antigravity gets MCP tools only, no hooks.
+
+Who gets what: skills reach Gemini CLI (`~/.gemini/config/skills` symlinks) and every T3 Code
+Antigravity provider (rsync, step 3); MCP reaches the Antigravity app and each T3 Antigravity
+provider home (`~/.t3/userdata/providers/antigravity/*/config/mcp_config.json`). Gemini CLI
+MCP/hooks need the `gemini` binary on PATH — until then context-mode reports it SKIPPED.
 
 ## Claude Code plugin
 
