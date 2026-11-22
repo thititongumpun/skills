@@ -1,6 +1,6 @@
 ---
 name: sync-skill-installs
-description: Reinstall this repo's skills into the global (~/.agents/skills) and project (.agents/skills) copies, refresh skills-lock.json hashes, verify both match source, then update the installed Claude Code plugin (skills@thititongumpun) from the pushed repo. Use when the user says "reinstall global", "reinstall skills", "sync the installs", "update the plugin", or after editing anything under skills/ in this repo.
+description: Reinstall this repo's skills into the global (~/.agents/skills) and project (.agents/skills) copies, refresh skills-lock.json hashes, verify both match source, then update the installed Claude Code plugin (skills@thititongumpun) from the pushed repo; also installs or repairs context-mode and CodeGraph (MCP, hooks, CodeGraph auto-index SessionStart hook) for every agent on the machine, Antigravity included. Use when the user says "reinstall global", "reinstall skills", "sync the installs", "update the plugin", "set up context-mode / codegraph", after editing anything under skills/ in this repo, or on a fresh machine.
 ---
 
 # Sync skill installs
@@ -61,6 +61,9 @@ python3 skills/sync-skill-installs/scripts/dedupe_claude_skills.py
 # 6. prove it — all installs
 for s in skills/*/; do n=$(basename "$s"); for dst in ~/.agents/skills/"$n" .agents/skills/"$n" ~/.t3/userdata/providers/antigravity/*/config/skills/"$n"; do
   [ -d "$dst" ] && { diff -rq "$s" "$dst" >/dev/null || echo "DRIFT: $dst"; }; done; done
+
+# 7. agent tools: context-mode + CodeGraph for every agent (idempotent; also the repair)
+python3 skills/sync-skill-installs/scripts/setup_agent_tools.py
 ```
 
 Then report which skills changed. `.agents/` and `skills-lock.json` are
@@ -85,6 +88,27 @@ for p in ~/.t3/userdata/providers/antigravity/*/; do
   rsync -aL --delete --exclude='__pycache__' ~/.agents/skills/ "$p/config/skills/"
 done
 ```
+
+## Agent tools (context-mode + CodeGraph)
+
+`scripts/setup_agent_tools.py` runs standalone too (`python3 <this skill dir>/scripts/setup_agent_tools.py`,
+no repo needed) and is safe to rerun:
+
+- **context-mode**: `npm i -g context-mode` if missing, then `context-mode setup --yes`
+  (configures every agent it detects; skipped agents = binary not on PATH).
+- **CodeGraph**: official `install.sh` if missing, then `codegraph install -y --target auto`.
+- **Auto-index**: copies `scripts/codegraph-autoinit.sh` to `~/.local/bin/codegraph-autoinit`
+  and registers it as a `startup` SessionStart hook in Claude Code and Codex. It runs
+  `codegraph init` in the background for a git repo with no `.codegraph/` (never `$HOME`,
+  `/`, `/mnt/*`); the `codegraph_*` tools appear from the next session.
+- **Antigravity** (no installer in either tool): adds context-mode to
+  `~/.gemini/antigravity/mcp_config.json`, and on WSL adds both servers to the Windows-side
+  `%USERPROFILE%\.gemini\antigravity\mcp_config.json` via `wsl.exe -e <abs path>`.
+  Paths are re-resolved each run, so rerun after an nvm/node change.
+
+Report the PASS/SKIPPED table and any `PROBLEMS`. Tell the user: restart every agent;
+a new Codex hook waits for approval in Codex (`/hooks`) — never write its trust hash.
+Antigravity gets MCP tools only, no hooks.
 
 ## Claude Code plugin
 
