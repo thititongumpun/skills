@@ -13,23 +13,29 @@ skills only from the plugin (`skills:<name>`); a `~/.claude/skills/<name>` or
 step 5 removes them (same for the superpowers and mattpocock plugins). Editing `skills/` alone changes nothing that any
 agent actually loads.
 
-**Only removing duplicates** (another machine, no clone of this repo): run
-`python3 <this skill dir>/scripts/dedupe_claude_skills.py` from anywhere (from
-inside a project, it also cleans that project's `.claude/skills`), then restart
-Claude Code. Skip everything else.
+**No clone of this repo on this machine** (VPS, Mac, …): run the machine-level steps
+from the skill's own directory (the one holding this SKILL.md, e.g. the plugin cache),
+from anywhere — inside a project, dedupe also cleans that project's `.claude/skills`:
+
+```bash
+D="<this skill dir>"
+sh "$D/scripts/update_packs.sh"            # step 0: all plugins + npx skill packs to latest
+sh "$D/scripts/propagate_skills.sh"        # step 3: ~/.agents/skills -> Gemini CLI + T3 Antigravity
+python3 "$D/scripts/dedupe_claude_skills.py"   # step 5
+python3 "$D/scripts/setup_agent_tools.py"      # step 7: context-mode + CodeGraph
+```
+
+Skip only steps 1, 2, 4, 6 and the plugin release — they need `skills/`. Then restart
+the agents. "Only removing duplicates" = just the dedupe line.
 
 Inside the repo, run the whole thing, every time — a partial sync is how installs drift:
 
 ```bash
 cd "$(git rev-parse --show-toplevel)"
 
-# 0. every pack to latest first: all Claude Code plugins, then the npx skill packs in
-#    ~/.agents/skills (superpowers, mattpocock, …). Before step 2, which overlays this
-#    repo's local source on top, so unpushed edits here win over GitHub.
-claude plugin marketplace update
-claude plugin list --json | python3 -c 'import json,sys; [print(p["id"]) for p in json.load(sys.stdin) if p.get("enabled")]' |
-  while read -r p; do claude plugin update "$p" </dev/null | tail -1; done
-npx -y skills@latest update -g
+# 0. every pack to latest first (all Claude Code plugins, npx skill packs). Before
+#    step 2, which overlays this repo's local source, so unpushed edits here win over GitHub.
+sh skills/sync-skill-installs/scripts/update_packs.sh
 
 # 1. never ship build artifacts or scratch fixtures
 find skills -name __pycache__ -type d -prune -exec rm -rf {} +
@@ -40,14 +46,8 @@ for s in skills/*/; do n=$(basename "$s"); rsync -a --delete --delete-excluded \
 for d in .agents/skills/*/; do n=$(basename "$d"); [ -d "skills/$n" ] && rsync -a --delete --delete-excluded \
   --exclude='__pycache__' "skills/$n/" "$d"; done
 
-# 3. global -> Antigravity CLI (~/.gemini/config/skills) & T3 Code Antigravity provider
-mkdir -p ~/.gemini/config/skills
-for d in ~/.agents/skills/*/; do n=$(basename "$d"); ln -sfn "../../../.agents/skills/$n" ~/.gemini/config/skills/"$n"; done
-for p in ~/.t3/userdata/providers/antigravity/*/; do
-  [ -d "$p" ] || continue
-  mkdir -p "$p/config/skills"
-  rsync -aL --delete --exclude='__pycache__' ~/.agents/skills/ "$p/config/skills/"
-done
+# 3. global -> Gemini CLI (~/.gemini/config/skills) & T3 Code Antigravity providers
+sh skills/sync-skill-installs/scripts/propagate_skills.sh
 
 # 4. lock hashes follow the files
 python3 - <<'PY'
