@@ -19,6 +19,7 @@ Check the session's available-skills list for every row below. Missing = not in 
 | `code-review` | bug check of the fix diff | built into Claude Code: `claude update` |
 | `security-review` (optional) | security pass | built into Claude Code: `claude update` |
 | `superpowers:systematic-debugging`, `superpowers:test-driven-development`, `superpowers:verification-before-completion` (optional) | fixing bugs | `claude plugin install superpowers@claude-plugins-official` |
+| `mattpocock-skills:domain-modeling` (optional) | ADR + glossary in Step 6 | same plugin as `codebase-design` |
 | `i-have-adhd:i-have-adhd` | progress report format | `claude plugin marketplace add ayghri/i-have-adhd` then `claude plugin install i-have-adhd@i-have-adhd` |
 
 If anything is missing:
@@ -34,7 +35,7 @@ Never install silently. Never skip the check because the step "can be done by ha
 Invoke `i-have-adhd:i-have-adhd` once after the preflight; its rules hold for the whole run. After each step finishes (and whenever a subagent returns), send a progress report in this exact shape:
 
 ```
-Step N of 5 done: <what now exists, concrete>
+Step N of 6 done: <what now exists, concrete>
 Next: <the one action happening now>
 Remaining:
 1. <step> ~<time>
@@ -106,6 +107,17 @@ Then ask which items to fix. Do not change code before the user picks.
 - After all fixes: invoke `simplify` on the diff, then `code-review` on the diff, fix what they confirm.
 - Finish with `superpowers:verification-before-completion`: run each touched module's test command (from the project's docs, task runner, `package.json` scripts, `Makefile`, `go test ./...`, `pytest`, `cargo test`) and show the output.
 
+## Step 6: Lock it in (so future agents keep the standard)
+
+Fixes alone decay: the next agent brings the same patterns back. Record only what this run's fixes established, nothing generic. Strongest form first:
+
+1. **Tool-enforced:** a rule a tool can check (unhandled errors, unused code, import boundaries, formatting) goes into the repo's existing linter / formatter / type-checker config or CI. Use the tools the repo already has; adding a new tool or changing CI needs the user's yes. Run the rule first: if it flags existing code outside this run's fixes, scope it to the fixed modules and tell the user the count.
+2. **Written conventions:** a rule that needs judgment ("money logic lives only in `billing/`", "all DB writes go through `store`") goes as one short line in the repo's agent file: `CLAUDE.md` / `AGENTS.md` (the module's own if the rule is local, the root one if repo-wide). Create the file only if none exists. No duplicates of what the file already says.
+3. **Decisions:** a refactor that moved a seam or renamed a concept gets an ADR and `GLOSSARY.md` entries via `mattpocock-skills:domain-modeling` (missing → preflight rules apply).
+4. **Guards:** every fixed bug keeps its regression test from Step 5; name it after the bug so nobody deletes it as noise.
+
+Show the user the exact lines/config changes before writing them, then apply, then rerun lint and tests. Nothing came out of the fixes worth a rule → say so and skip.
+
 ## Common mistakes
 
 | Mistake | Instead |
@@ -120,3 +132,5 @@ Then ask which items to fix. Do not change code before the user picks.
 | Silent stretch between steps, or "some time left" | Progress report after every step, times in minutes |
 | Fixing while auditing | Steps 1-4 are read-only |
 | Reporting pattern-matched "bugs" | Each bug needs a trace, test, or repro |
+| Ending at the fix, nothing recorded | Step 6: lint/CI rule, CLAUDE.md/AGENTS.md line, ADR, regression test |
+| Dumping a generic style guide into CLAUDE.md | Only rules this run's fixes established |
