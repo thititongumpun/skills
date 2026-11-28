@@ -68,7 +68,7 @@ Dispatch one subagent per module, all in one message so they run concurrently. P
 | Normal app/library code | `sonnet` |
 | Risky (auth, money, secrets, concurrency, data writes, migrations) | `sonnet`, never `haiku` |
 
-Each subagent brief contains: module path, language, test command, "read-only, change nothing", and this task: invoke `ponytail:ponytail-audit` and `mattpocock-skills:codebase-design` scoped to the module (plus `security-review` if risky); verify every bug by reading the code path or running a repro/test; return findings as `file:line | severity | what breaks | evidence | fix size S/M/L`, unconfirmed ones marked "unconfirmed". Cross-module concerns go in a separate "seams" list.
+Each subagent brief contains: module path, language, test command, "read-only, change nothing", and this task: invoke `ponytail:ponytail-audit` and `mattpocock-skills:codebase-design` scoped to the module (plus `security-review` if risky); verify every bug by reading the code path or running a repro/test; return ALL findings, no top-N cap, as `file:line | severity | what breaks | evidence | fix size S/M/L`, unconfirmed ones marked "unconfirmed". Cross-module concerns go in a separate "seams" list.
 
 No Agent tool in this runtime: review modules one by one yourself.
 
@@ -101,7 +101,12 @@ Use the first in the chain that works. Move to the next one when a call fails wi
 
 One ranked list, most severe first. Each item: `file:line`, what breaks in plain words, evidence (repro/test/trace), fix size (S/M/L). Group: **Bugs** → **Security** → **Cross-module** → **Refactor/design** → **Delete/simplify**. Header line: modules reviewed, model per module, Simple/Complex and why, final reviewer.
 
-Then ask which items to fix. Do not change code before the user picks.
+**Every confirmed finding is reported, no cap.** Module reviewers and the final reviewer return all findings, never a "top N".
+
+- Write the full ranked list to `repo-heal-report.md` (scratchpad dir if the runtime has one, else the repo root, untracked), each item numbered (B1, S1, X1, R1, D1 by group).
+- In chat: the header, then per group the count and the top items (the i-have-adhd 5-per-group display cap applies here only), then "+N more in <absolute path to report>". Never present the shown items as the whole result.
+
+Then ask which items to fix, by number, from the full list (e.g. "B1-B7, S2" or "all bugs"). Do not change code before the user picks.
 
 ## Step 5: Fix (only the picked items)
 
@@ -136,6 +141,7 @@ Show the user the exact lines/config changes before writing them, then apply, th
 | Retrying an out-of-quota model | Fall to the next model in the chain |
 | Silent stretch between steps, or "some time left" | Progress report after every step, times in minutes |
 | Fixing while auditing | Steps 1-4 are read-only |
+| Showing only the top 5 as the result | Full list in `repo-heal-report.md`; chat shows top per group + "+N more" |
 | Reporting pattern-matched "bugs" | Each bug needs a trace, test, or repro |
 | Ending at the fix, nothing recorded | Step 6: lint/CI rule, CLAUDE.md/AGENTS.md line, ADR, regression test |
 | Dumping a generic style guide into CLAUDE.md | Only rules this run's fixes established |
