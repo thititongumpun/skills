@@ -9,7 +9,11 @@ One pass over any repo: cheap models review each module in parallel, an expensiv
 
 ## Step 0: Skill preflight (always first)
 
-Check the session's available-skills list for every row below. Missing = not in that list.
+Check every row below. A skill is missing only if it is in neither place:
+1. the session's available-skills list, or
+2. `claude plugin list` (plugin installed) or `~/.claude/skills/<name>/` (personal skill).
+
+A skill can be installed but absent from the list: plugins with `disable-model-invocation: true` (e.g. `i-have-adhd`) are hidden from the model and the Skill tool refuses them. Installed-but-hidden = present: read its `SKILL.md` from `~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/skills/<name>/` and follow it instead of invoking it. Never report it as missing.
 
 | Skill | Needed for | Install source |
 |---|---|---|
@@ -32,7 +36,7 @@ Never install silently. Never skip the check because the step "can be done by ha
 
 ## Progress reports (every step, every run)
 
-Invoke `i-have-adhd:i-have-adhd` once after the preflight; its rules hold for the whole run. After each step finishes (and whenever a subagent returns), send a progress report in this exact shape:
+Load `i-have-adhd:i-have-adhd` once after the preflight (invoke it, or read its `SKILL.md` if it is installed but hidden); its rules hold for the whole run. After each step finishes (and whenever a subagent returns), send a progress report in this exact shape:
 
 ```
 Step N of 6 done: <what now exists, concrete>
@@ -123,6 +127,7 @@ Show the user the exact lines/config changes before writing them, then apply, th
 | Mistake | Instead |
 |---|---|
 | Starting before the preflight | Step 0 first, every run |
+| Calling a skill missing because it is not in the skills list | Check `claude plugin list` too; hidden ≠ missing |
 | Installing a missing plugin without asking | AskUserQuestion, install only on yes |
 | One big agent over the whole repo | One cheap agent per module, then one expensive reviewer |
 | `haiku` on auth/money/concurrency code | Risky modules get `sonnet` at minimum |
