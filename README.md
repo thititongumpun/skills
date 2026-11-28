@@ -134,6 +134,8 @@ tool).
 - **yolo** — unattended task execution: asks up front, then plan → spawn
   subagents → execute → summarize fully silent, skips & logs unsafe actions.
   Claude Code only.
+- **repo-heal** — whole-repo bug/refactor sweep: cheap per-module reviews in
+  parallel, one expensive final review, you pick what gets fixed.
 - **confluent-kafka-admin** — Kafka/Confluent *cluster* work: provisioning,
   RBAC/ACLs, networking, scaling, DR, cost.
 - **confluent-kafka-developer** — Kafka/Confluent *application* work:
