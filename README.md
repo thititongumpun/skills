@@ -107,6 +107,9 @@ tool).
   Claude Code only.
 - **repo-heal** — whole-repo bug/refactor sweep: cheap per-module reviews in
   parallel, one expensive final review, you pick what gets fixed.
+- **context-diet** — scans which plugins, skills and MCP servers you actually
+  call, lists them with last-used dates, you tick what to turn off and which
+  response styles to keep; backups + undo commands. Claude Code only.
 - **confluent-kafka-admin** — Kafka/Confluent *cluster* work: provisioning,
   RBAC/ACLs, networking, scaling, DR, cost.
 - **confluent-kafka-developer** — Kafka/Confluent *application* work:

@@ -26,5 +26,6 @@ when working inside this repo.
 | `sync-skill-installs` | Anything under `skills/` in this repo changed, or the user says "reinstall global" / "sync the installs" / "set up context-mode or codegraph". Copies source into `~/.agents/skills/` and `.agents/skills/`, refreshes `skills-lock.json`, verifies both match, installs/repairs context-mode + CodeGraph for every agent (`scripts/setup_agent_tools.py`), then bumps + updates the Claude Code plugin once pushed — the three copies do not share files, so editing `skills/` alone changes nothing an agent loads. |
 | `skills-doctor` | A skill here needs a tool that isn't installed, something degraded silently, or you want to know what to install after a fresh clone. Run `scripts/doctor.sh`. |
 | `thai` | User types `/thai` / `ไทย` (switch the rest of the session to casual, short Thai with ponytail + i-have-adhd + rtk) or `/thai off` (back to English). |
+| `context-diet` | Cutting Claude Code token/context bloat — scans plugin, skill and MCP usage (`scripts/scan.py`), lists each with call count + last-used date, lets the user tick what to turn off and which response styles to keep, then applies only those picks with backups and undo commands. Claude Code only. |
 
 New skill added to this repo? Add a row here too.
