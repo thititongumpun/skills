@@ -1,16 +1,14 @@
 ---
 name: sync-skill-installs
-description: Reinstall this repo's skills into the global (~/.agents/skills) and project (.agents/skills) copies, refresh skills-lock.json hashes, verify both match source, then update the installed Claude Code plugin (skills@thititongumpun) from the pushed repo; also installs or repairs context-mode and CodeGraph (MCP, hooks, CodeGraph auto-index SessionStart hook) for every agent on the machine, Antigravity included. Use when the user says "reinstall global", "reinstall skills", "sync the installs", "update the plugin", "set up context-mode / codegraph", after editing anything under skills/ in this repo, or on a fresh machine.
+description: Install missing skill packs and sync installed skills across Codex, Claude Code, Gemini, Antigravity, and other configured agents. Also repair context-mode and CodeGraph. Use for syncing skills, setting up another machine, or after editing skills in this repo.
 ---
 
 # Sync skill installs
 
 Skills here live in three places that do not share files: `skills/` (source of
 truth, tracked), `~/.agents/skills/` (global, for non-Claude agents), and
-`.agents/skills/` (project-local, gitignored). Claude Code loads this repo's
-skills only from the plugin (`skills:<name>`); a `~/.claude/skills/<name>` or
-`.claude/skills/<name>` symlink to the same skill makes it show up twice, so
-step 5 removes them (same for the superpowers and mattpocock plugins). Editing `skills/` alone changes nothing that any
+`.agents/skills/` (project-local, gitignored). Claude Code prefers enabled plugins for skills they already provide. Step 5
+removes duplicate links and backs up duplicate copies in Claude discovery directories. Editing `skills/` alone changes nothing that any
 agent actually loads.
 
 **No clone of this repo on this machine** (VPS, Mac, …): run the machine-level steps
@@ -19,8 +17,8 @@ from anywhere — inside a project, dedupe also cleans that project's `.claude/s
 
 ```bash
 D="<this skill dir>"
-sh "$D/scripts/update_packs.sh"            # step 0: all plugins + npx skill packs to latest
-sh "$D/scripts/propagate_skills.sh"        # step 3: ~/.agents/skills -> Gemini CLI + T3 Antigravity
+sh "$D/scripts/update_packs.sh"            # step 0: update installed packs and add missing maintained packs
+sh "$D/scripts/propagate_skills.sh"        # step 3: share global skills with configured agents
 python3 "$D/scripts/dedupe_claude_skills.py"   # step 5
 python3 "$D/scripts/setup_agent_tools.py"      # step 7: context-mode + CodeGraph
 ```
@@ -46,7 +44,7 @@ for s in skills/*/; do n=$(basename "$s"); rsync -a --delete --delete-excluded \
 for d in .agents/skills/*/; do n=$(basename "$d"); [ -d "skills/$n" ] && rsync -a --delete --delete-excluded \
   --exclude='__pycache__' "skills/$n/" "$d"; done
 
-# 3. global -> Gemini CLI (~/.gemini/config/skills) & T3 Code Antigravity providers
+# 3. global -> configured agents and T3 Antigravity providers
 sh skills/sync-skill-installs/scripts/propagate_skills.sh
 
 # 4. lock hashes follow the files
@@ -68,7 +66,7 @@ python3 skills/sync-skill-installs/scripts/dedupe_claude_skills.py
 
 # 6. prove it — all installs
 for s in skills/*/; do n=$(basename "$s"); for dst in ~/.agents/skills/"$n" .agents/skills/"$n" ~/.t3/userdata/providers/antigravity/*/config/skills/"$n"; do
-  [ -d "$dst" ] && { diff -rq "$s" "$dst" >/dev/null || echo "DRIFT: $dst"; }; done; done
+  [ -d "$dst" ] && { diff -rq "$s" "$dst/" >/dev/null || echo "DRIFT: $dst"; }; done; done
 
 # 7. agent tools: context-mode + CodeGraph for every agent (idempotent; also the repair)
 python3 skills/sync-skill-installs/scripts/setup_agent_tools.py
@@ -77,25 +75,22 @@ python3 skills/sync-skill-installs/scripts/setup_agent_tools.py
 Then report which skills changed. `.agents/` and `skills-lock.json` are
 gitignored, so nothing here belongs in a commit.
 
-## Fresh machine bootstrap (all skill packs)
+## Fresh machine bootstrap
 
-To install this repo plus `obra/superpowers` and `mattpocock/skills` globally on a new machine (for Claude Code, Gemini CLI, Antigravity CLI, and T3 Code Antigravity):
+From a checkout or the installed skill directory, run the four machine-level
+commands above. If this skill is missing, install it first with
+`npx -y skills@latest add thititongumpun/skills -g -s sync-skill-installs -a codex -y`.
+`update_packs.sh` fills in missing packs from `thititongumpun/skills`,
+`obra/superpowers` and `mattpocock/skills`, then later runs update tracked packs.
 
-```bash
-npx -y skills@latest add thititongumpun/skills -g -s '*' -a antigravity gemini-cli -y  # Claude Code gets these via the plugin
-# Claude Code gets all three packs as plugins, never as ~/.claude/skills symlinks (they would load twice)
-claude plugin marketplace add thititongumpun/skills && claude plugin install skills@thititongumpun
-claude plugin install superpowers@claude-plugins-official
-claude plugin marketplace add mattpocock/skills && claude plugin install mattpocock-skills@mattpocock
-npx -y skills@latest add obra/superpowers -g -s '*' -a antigravity gemini-cli -y
-npx -y skills@latest add mattpocock/skills -g -s '*' -a antigravity gemini-cli -y
-
-for p in ~/.t3/userdata/providers/antigravity/*/; do
-  [ -d "$p" ] || continue
-  mkdir -p "$p/config/skills"
-  rsync -aL --delete --exclude='__pycache__' ~/.agents/skills/ "$p/config/skills/"
-done
-```
+Codex reads `~/.agents/skills`. The propagation script also links missing
+skills into configured discovery directories for Gemini CLI
+(`~/.gemini/skills`), Antigravity (`~/.gemini/config/skills`), T3 Antigravity,
+Claude Code, OpenCode, Cursor, Kiro, Zcode, Copilot, Qwen and Pi. It preserves
+existing provider-local files. Enabled Claude plugins supply skills under their
+own namespace. With Python 3.11+, Codex keeps its installed native Superpowers
+plugin for overlapping skills and manages path-specific exclusions for the
+shared copies. Restart the agents and check skill discovery in the ones you use.
 
 ## Agent tools (context-mode + CodeGraph)
 
@@ -119,8 +114,7 @@ Report the PASS/SKIPPED table and any `PROBLEMS`. Tell the user: restart every a
 a new Codex hook waits for approval in Codex (`/hooks`) — never write its trust hash.
 Antigravity gets MCP tools only, no hooks.
 
-Who gets what: skills reach Gemini CLI (`~/.gemini/config/skills` symlinks) and every T3 Code
-Antigravity provider (rsync, step 3); MCP reaches the Antigravity app and each T3 Antigravity
+MCP reaches the Antigravity app and each T3 Antigravity
 provider home (`~/.t3/userdata/providers/antigravity/*/config/mcp_config.json`). Gemini CLI
 MCP/hooks need the `gemini` binary on PATH — until then context-mode reports it SKIPPED.
 

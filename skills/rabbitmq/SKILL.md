@@ -1,7 +1,7 @@
 ---
 name: rabbitmq
 argument-hint: "[design|implement|review|ops|verify] <queue, exchange, consumer, or question>"
-description: RabbitMQ developer + operator: exchange/queue/binding design, quorum vs classic queues vs streams, publisher confirms, consumer acks/prefetch, DLX/retry and poison-message handling, idempotent consumers, policies, rabbitmqctl/rabbitmqadmin/HTTP API checks, and an end-to-end verify that proves messages flow. Official docs only. Use when designing a RabbitMQ topology, writing or reviewing publisher/consumer code (pika, aio-pika, Java, .NET, Go), debugging stuck/redelivered/lost messages or dropped connections, choosing a queue type, or inspecting a broker.
+description: "RabbitMQ developer + operator: exchange/queue/binding design, quorum vs classic queues vs streams, publisher confirms, consumer acks/prefetch, DLX/retry and poison-message handling, idempotent consumers, policies, rabbitmqctl/rabbitmqadmin/HTTP API checks, and an end-to-end verify that proves messages flow. Official docs only. Use when designing a RabbitMQ topology, writing or reviewing publisher/consumer code (pika, aio-pika, Java, .NET, Go), debugging stuck/redelivered/lost messages or dropped connections, choosing a queue type, or inspecting a broker."
 ---
 
 # RabbitMQ (developer + operator)
