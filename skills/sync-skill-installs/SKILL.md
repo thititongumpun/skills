@@ -82,6 +82,10 @@ commands above. If this skill is missing, install it first with
 `npx -y skills@latest add thititongumpun/skills -g -s sync-skill-installs -a codex -y`.
 `update_packs.sh` fills in missing packs from `thititongumpun/skills`,
 `obra/superpowers` and `mattpocock/skills`, then later runs update tracked packs.
+It also installs the private `thititongumpun/mfec-skills` pack (Claude plugin
+`mfec-skills@thititongumpun-mfec` + npx copy for other agents) when the machine
+has GitHub access. Without access it prints `SKIP` — run
+`gh auth login && gh auth setup-git`, then rerun.
 
 Codex reads `~/.agents/skills`. The propagation script also links missing
 skills into configured discovery directories for Gemini CLI
