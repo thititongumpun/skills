@@ -21,20 +21,26 @@ if ! command -v npx >/dev/null 2>&1; then
   exit "$result"
 fi
 
-# Seed the maintained packs when absent. Codex is the common discovery directory.
+# Refresh installed skills from every source. Discover new skills only in the maintained packs below.
 if [ -d "$HOME/.agents/skills" ]; then
   npx -y skills@latest update -g || result=1
 fi
 ensure_pack() {
-  [ -f "$HOME/.agents/skills/$2/SKILL.md" ] && return 0
-  npx -y skills@latest add "$1" -g -s '*' -a codex -y
+  if [ -f "$HOME/.agents/skills/$2/SKILL.md" ] && pack_is_tracked "$1"; then
+    npx -y skills@latest update -g --source "$1" --discover
+  else
+    npx -y skills@latest add "$1" -g -s '*' -a codex -y
+  fi
+}
+pack_is_tracked() {
+  grep -Eq "\"source\"[[:space:]]*:[[:space:]]*\"$1\"" "$HOME/.agents/.skill-lock.json" 2>/dev/null
 }
 ensure_pack thititongumpun/skills repo-heal || result=1
 ensure_pack obra/superpowers using-superpowers || result=1
 ensure_pack mattpocock/skills setup-matt-pocock-skills || result=1
 if [ "$mfec_ok" = 1 ]; then
   # mfec-* copied here before the split are untracked by the lock and would block ensure_pack
-  grep -q "\"source\": *\"$MFEC\"" "$HOME/.agents/.skill-lock.json" 2>/dev/null || rm -rf "$HOME"/.agents/skills/mfec-*
+  pack_is_tracked "$MFEC" || rm -rf "$HOME"/.agents/skills/mfec-*
   ensure_pack "$MFEC" mfec-timesheet || result=1
 fi
 exit "$result"

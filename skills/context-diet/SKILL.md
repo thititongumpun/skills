@@ -1,6 +1,7 @@
 ---
 name: context-diet
-description: Use when the user wants to cut Claude Code token usage or context bloat by turning off plugins, skills or MCP servers they don't use, or by keeping only one or two response-style injectors. Scans usage, lists every candidate with call counts and last-used dates, and lets the user tick what to turn off and which styles to keep. Also use it to find and re-enable something turned off earlier: when the user can't remember whether a plugin, skill or MCP server exists, or a capability they need seems missing ("มีตัวไหนทำ X ได้ไหม", "เปิด X กลับ", "restore", "enable back"). Triggers include "context diet", /context-diet, "clear plugins", "ล้าง plugin", "ลด token", "context เยอะ", and "ปิดของที่ไม่ใช้".
+description: >-
+  Use when the user wants to cut Claude Code token usage or context bloat by turning off plugins, skills or MCP servers they don't use, or by keeping only one or two response-style injectors. Scans usage, lists every candidate with call counts and last-used dates, and lets the user tick what to turn off and which styles to keep. Also use it to find and re-enable something turned off earlier: when the user can't remember whether a plugin, skill or MCP server exists, or a capability they need seems missing ("มีตัวไหนทำ X ได้ไหม", "เปิด X กลับ", "restore", "enable back"). Triggers include "context diet", /context-diet, "clear plugins", "ล้าง plugin", "ลด token", "context เยอะ", and "ปิดของที่ไม่ใช้".
 ---
 
 # Context Diet

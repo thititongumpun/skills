@@ -80,11 +80,13 @@ gitignored, so nothing here belongs in a commit.
 From a checkout or the installed skill directory, run the four machine-level
 commands above. If this skill is missing, install it first with
 `npx -y skills@latest add thititongumpun/skills -g -s sync-skill-installs -a codex -y`.
-`update_packs.sh` fills in missing packs from `thititongumpun/skills`,
-`obra/superpowers` and `mattpocock/skills`, then later runs update tracked packs.
+`update_packs.sh` updates installed global skills from every tracked source.
+It installs missing packs from `thititongumpun/skills`, `obra/superpowers` and
+`mattpocock/skills`, and uses `skills update -g --source <pack> --discover`
+to install skills added upstream to those packs.
 It also installs the private `thititongumpun/mfec-skills` pack (Claude plugin
-`mfec-skills@thititongumpun-mfec` + npx copy for other agents) when the machine
-has GitHub access. Without access it prints `SKIP` — run
+`mfec-skills@thititongumpun-mfec` + npx copy for other agents) and discovers its
+new skills when the machine has GitHub access. Without access it prints `SKIP` — run
 `gh auth login && gh auth setup-git`, then rerun.
 
 Codex reads `~/.agents/skills`. The propagation script also links missing
