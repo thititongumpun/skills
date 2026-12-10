@@ -81,8 +81,8 @@ From a checkout or the installed skill directory, run the four machine-level
 commands above. If this skill is missing, install it first with
 `npx -y skills@latest add thititongumpun/skills -g -s sync-skill-installs -a codex -y`.
 `update_packs.sh` updates installed global skills from every tracked source.
-It installs missing packs from `thititongumpun/skills`, `obra/superpowers` and
-`mattpocock/skills`, and uses `skills update -g --source <pack> --discover`
+It installs missing packs from `thititongumpun/skills`, `obra/superpowers`,
+`mattpocock/skills` and `DietrichGebert/ponytail`, and uses `skills update -g --source <pack> --discover`
 to install skills added upstream to those packs.
 It also installs the private `thititongumpun/mfec-skills` pack (Claude plugin
 `mfec-skills@thititongumpun-mfec` + npx copy for other agents) and discovers its

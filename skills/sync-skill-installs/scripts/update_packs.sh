@@ -38,6 +38,7 @@ pack_is_tracked() {
 ensure_pack thititongumpun/skills repo-heal || result=1
 ensure_pack obra/superpowers using-superpowers || result=1
 ensure_pack mattpocock/skills setup-matt-pocock-skills || result=1
+ensure_pack DietrichGebert/ponytail ponytail || result=1
 if [ "$mfec_ok" = 1 ]; then
   # mfec-* copied here before the split are untracked by the lock and would block ensure_pack
   pack_is_tracked "$MFEC" || rm -rf "$HOME"/.agents/skills/mfec-*

@@ -100,6 +100,8 @@ tool).
 
 ## Skills
 
+- **devflow** — one idea → PR flow for any agent: improve, brainstorming,
+  writing-plans / to-tickets, subagent-driven-development or implement+tdd, code-review, pr, retro.
 - **autopilot** — plans a task, runs it through subagents, reviews the
   result, loops fixes until clean. Claude Code only.
 - **yolo** — unattended task execution: asks up front, then plan → spawn
