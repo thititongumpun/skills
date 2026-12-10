@@ -29,7 +29,9 @@ Then for the whole flow:
   smallest complete change, reuse before writing, no speculative abstraction.
 - **Every subagent brief repeats these three rules** — subagents do not inherit them.
 
-Ask once where to enter; skip phases the user already has.
+**Entry is the user's call, not yours.** Ask where to enter and wait for the answer.
+Default is phase 1. Skip a phase only when the user points at its output (an
+approved doc, a plan file) or says "skip". A detailed request is not a plan.
 
 | # | Phase | Skill | Fallback |
 | --- | --- | --- | --- |
@@ -50,6 +52,7 @@ Ask once where to enter; skip phases the user already has.
 - `autopilot`/`yolo` plan for themselves: use them instead of devflow, never in phase 3.
 
 **Stop for the user** after phases 0, 1, 2, and before anything is pushed or opened.
+No subagent edits code before the plan is approved.
 
 ## Quality floor — token savings never cross it
 
@@ -72,7 +75,12 @@ Never name a model in a brief. Map the tier to whatever your provider offers rig
 - A task that misses its pass check is retried one tier up with the failed attempt's
   report attached. A miss at the strongest tier is a plan problem: back to phase 2.
 - Review always runs at the strongest tier, so a cheap build is still checked.
-- Can't choose a model per subagent? Run every phase on the session's model.
+- Before phase 3, print the mapping you will use: each tier → a model you can
+  actually spawn. Set the model on every spawn — an unset one inherits yours,
+  and you are usually the strongest tier, so builders would run on it.
+  Once builders are spawned, the session only orchestrates and reviews. Can't choose per subagent? Say so, then run on the session's model.
+- Parallel builders only for tasks with no blocking edge between them and no
+  shared files; otherwise one at a time.
 
 ## Token budget
 
