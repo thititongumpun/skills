@@ -3,7 +3,7 @@ import json
 import os
 from pathlib import Path
 
-from dedupe_claude_skills import plugin_skill_names
+from dedupe_claude_skills import claude_homes, plugin_skill_names
 
 
 def link_skills(target, skills, native=()):
@@ -91,8 +91,8 @@ def main():
     ]
     for target in dict.fromkeys(target.resolve() for target in targets):
         link_skills(target, skills)
-    if (home / ".claude").is_dir():
-        link_skills(home / ".claude/skills", skills, plugin_skill_names(home / ".claude"))
+    for profile in claude_homes(home):
+        link_skills(profile / "skills", skills, plugin_skill_names(profile))
     dedupe_codex(home, skills)
 
 

@@ -60,8 +60,7 @@ if lock.exists():
     lock.write_text(json.dumps(d, indent=2) + "\n")
 PY
 
-# 5. no duplicates in Claude Code: a ~/.claude/skills or .claude/skills symlink to a
-#    skill an enabled plugin already ships (this repo, superpowers, mattpocock, …) loads it twice
+# 5. remove standalone duplicates of skills supplied by enabled Claude plugins
 python3 skills/sync-skill-installs/scripts/dedupe_claude_skills.py
 
 # 6. prove it — all installs
@@ -92,9 +91,12 @@ new skills when the machine has GitHub access. Without access it prints `SKIP` �
 Codex reads `~/.agents/skills`. The propagation script also links missing
 skills into configured discovery directories for Gemini CLI
 (`~/.gemini/skills`), Antigravity (`~/.gemini/config/skills`), T3 Antigravity,
-Claude Code, OpenCode, Cursor, Kiro, Zcode, Copilot, Qwen and Pi. It preserves
-existing provider-local files. Enabled Claude plugins supply skills under their
-own namespace. With Python 3.11+, Codex keeps its installed native Superpowers
+Claude Code, OpenCode, Cursor, Kiro, Zcode, Copilot, Qwen and Pi. For Claude Code,
+it syncs each existing profile at `~/.claude`, `~/.claude-api`, and the directory
+set by `CLAUDE_CONFIG_DIR`. Each profile links skills from `~/.agents/skills` and
+skips skills supplied by its own enabled plugins. The sync preserves existing
+provider-local skills, with the duplicate cleanup in step 5. With Python 3.11+,
+Codex keeps its installed native Superpowers
 plugin for overlapping skills and manages path-specific exclusions for the
 shared copies. Restart the agents and check skill discovery in the ones you use.
 
