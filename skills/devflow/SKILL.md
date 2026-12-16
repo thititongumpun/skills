@@ -44,6 +44,8 @@ approved doc, a plan file) or says "skip". A detailed request is not a plan.
 | 5 | Ship | `pr` | what changed + evidence |
 | 6 | Close | `retro` | one fix to the agent setup |
 
+- Requirement unclear → `grill-with-docs` before phase 1 (`grill-me` with no repo);
+  too big or foggy for one session → `wayfinder`.
 - Phase 0 writes `plans/*.md`: a concrete pick goes to phase 3, a vague one to phase 1.
 - The phase-1 doc is the spec; never also run `to-spec`.
 - `to-tickets`/`code-review` want `setup-matt-pocock-skills` once; without it use `.scratch/<feature>/issues/`.
@@ -53,6 +55,16 @@ approved doc, a plan file) or says "skip". A detailed request is not a plan.
 
 **Stop for the user** after phases 0, 1, 2, and before anything is pushed or opened.
 No subagent edits code before the plan is approved.
+
+**No reply in 15 min → keep going.** Every question or gate carries your recommended
+pick. Before you stop, schedule a self-resume 15 min out (cron, wakeup or
+scheduled-task tool); none → say once that the timeout can't fire. User replies
+first → cancel it. On resume with no reply: take every recommended pick, head the
+doc/plan "auto-approved: no reply in 15 min", and do all work that doesn't need the
+user. Never automatic: push, opening or merging a PR, deleting or overwriting user
+data, secrets, spending money. Keep a **Waiting on you** list (each open decision,
+what you picked or why it's blocked); print it at every stop and at the end. A late
+reply overrides the auto-pick: redo only what it changes.
 
 ## Quality floor — token savings never cross it
 
@@ -72,6 +84,11 @@ Never name a model in a brief. Map the tier to whatever your provider offers rig
 | mid | 0 improve, 3 build tasks that need judgement |
 | cheapest | 3 build tasks the plan spells out fully, 5 pr, 6 retro |
 
+- Phase 1 runs in this session, with the user. If the session is not on the strongest
+  tier, say so in one line and suggest switching (e.g. `/model`) before phase 1.
+- Phase 2 runs in a subagent set to the strongest tier, given the design doc's path.
+  On a usage/rate limit, retry once at mid, tell the user, and head the plan
+  "drafted at mid tier". Limit at mid too → stop and ask. Never plan at cheapest.
 - A task that misses its pass check is retried one tier up with the failed attempt's
   report attached. A miss at the strongest tier is a plan problem: back to phase 2.
 - Review always runs at the strongest tier, so a cheap build is still checked.
@@ -88,7 +105,7 @@ Never name a model in a brief. Map the tier to whatever your provider offers rig
   phase 2, build inline. Tests and the one review still run.
   Only big work gets tickets and subagents.
 - Read a phase skill when entering it, once per session. Never preload the others.
-- Phases 1–2 share one context. After the plan exists, clear/compact; phases 3+
+- Phase 2 works from the doc file, not the chat. After the plan exists, clear/compact; phases 3+
   work from the doc and plan files only, never the chat.
 - Subagents get a file path, not pasted content.
 - Big output: `rtk` first; context-mode (`ctx_execute`) when present, print only the answer.
