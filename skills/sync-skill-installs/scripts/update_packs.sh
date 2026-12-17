@@ -22,14 +22,15 @@ if ! command -v npx >/dev/null 2>&1; then
 fi
 
 # Refresh installed skills from every source. Discover new skills only in the maintained packs below.
+# Run non-interactively (CI=1 + </dev/null) so upstream deletion or audit prompts never hang.
 if [ -d "$HOME/.agents/skills" ]; then
-  npx -y skills@latest update -g || result=1
+  CI=1 npx -y skills@latest update -g -y </dev/null || result=1
 fi
 ensure_pack() {
   if [ -f "$HOME/.agents/skills/$2/SKILL.md" ] && pack_is_tracked "$1"; then
-    npx -y skills@latest update -g --source "$1" --discover
+    CI=1 npx -y skills@latest update -g -y --source "$1" --discover </dev/null
   else
-    npx -y skills@latest add "$1" -g -s '*' -a codex -y
+    CI=1 npx -y skills@latest add "$1" -g -s '*' -a codex -y </dev/null
   fi
 }
 pack_is_tracked() {
@@ -39,6 +40,8 @@ ensure_pack thititongumpun/skills repo-heal || result=1
 ensure_pack obra/superpowers using-superpowers || result=1
 ensure_pack mattpocock/skills setup-matt-pocock-skills || result=1
 ensure_pack DietrichGebert/ponytail ponytail || result=1
+ensure_pack Leonxlnx/taste-skill design-taste-frontend || result=1
+ensure_pack pbakaus/impeccable impeccable || result=1
 if [ "$mfec_ok" = 1 ]; then
   # mfec-* copied here before the split are untracked by the lock and would block ensure_pack
   pack_is_tracked "$MFEC" || rm -rf "$HOME"/.agents/skills/mfec-*

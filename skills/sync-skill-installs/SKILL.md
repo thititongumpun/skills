@@ -81,24 +81,30 @@ commands above. If this skill is missing, install it first with
 `npx -y skills@latest add thititongumpun/skills -g -s sync-skill-installs -a codex -y`.
 `update_packs.sh` updates installed global skills from every tracked source.
 It installs missing packs from `thititongumpun/skills`, `obra/superpowers`,
-`mattpocock/skills` and `DietrichGebert/ponytail`, and uses `skills update -g --source <pack> --discover`
+`mattpocock/skills`, `DietrichGebert/ponytail`, `Leonxlnx/taste-skill`, and
+`pbakaus/impeccable`, and uses `skills update -g --source <pack> --discover`
 to install skills added upstream to those packs.
 It also installs the private `thititongumpun/mfec-skills` pack (Claude plugin
 `mfec-skills@thititongumpun-mfec` + npx copy for other agents) and discovers its
 new skills when the machine has GitHub access. Without access it prints `SKIP` — run
 `gh auth login && gh auth setup-git`, then rerun.
 
-Codex reads `~/.agents/skills`. The propagation script also links missing
-skills into configured discovery directories for Gemini CLI
+Codex reads `~/.agents/skills`. The propagation script collects skills from
+`~/.agents/skills`, standalone installs in Claude profile `skills/` directories
+(such as `impeccable`), and enabled non-MCP Claude Code plugins (such as
+`taste-skill`, `i-have-adhd`, `watch`, or any future skill plugin), pruning
+dangling symlinks and refreshing versioned plugin links automatically. It links
+missing skills into configured discovery directories for Gemini CLI
 (`~/.gemini/skills`), Antigravity (`~/.gemini/config/skills`), T3 Antigravity,
-Claude Code, OpenCode, Cursor, Kiro, Zcode, Copilot, Qwen and Pi. For Claude Code,
+Claude Code, OpenCode, Cursor, Kiro, Zcode, Copilot, Qwen, Pi, and (for skills
+outside `~/.agents/skills`) Codex (`~/.codex/skills`). For Claude Code,
 it syncs each existing profile at `~/.claude`, `~/.claude-api`, and the directory
-set by `CLAUDE_CONFIG_DIR`. Each profile links skills from `~/.agents/skills` and
-skips skills supplied by its own enabled plugins. The sync preserves existing
-provider-local skills, with the duplicate cleanup in step 5. With Python 3.11+,
-Codex keeps its installed native Superpowers
-plugin for overlapping skills and manages path-specific exclusions for the
-shared copies. Restart the agents and check skill discovery in the ones you use.
+set by `CLAUDE_CONFIG_DIR`, skipping skills supplied by that profile's enabled
+plugins (matching both folder name and frontmatter `name`). The sync preserves
+existing provider-local skills, with the duplicate cleanup in step 5. With
+Python 3.11+, Codex keeps its installed native plugins for overlapping skills
+and manages path-specific exclusions for shared Superpowers copies. Restart the
+agents and check skill discovery in the ones you use.
 
 ## Agent tools (context-mode + CodeGraph)
 
