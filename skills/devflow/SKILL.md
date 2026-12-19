@@ -23,6 +23,7 @@ Run each check; install what is missing; if an install fails, stop and tell the 
 Then for the whole flow:
 
 - **Every shell command goes through `rtk`** (`rtk git diff`, `rtk pytest`).
+- **A search over command output reads the full output**: `rtk proxy git diff | grep …`. Plain `rtk` shortens output, so a grep on it comes back empty and looks clean.
 - **Find and read code with CodeGraph first** — `codegraph_explore` / `codegraph_node`
   MCP tools, or `codegraph explore "<q>"` in the shell; grep/read only for what it missed.
 - **ponytail rules (level full, never ultra) govern every line of code written**:
