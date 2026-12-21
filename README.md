@@ -100,8 +100,13 @@ tool).
 
 ## Skills
 
-- **devflow** — one idea → PR flow for any agent: improve, brainstorming,
-  writing-plans / to-tickets, subagent-driven-development or implement+tdd, code-review, pr, retro.
+- **debug-fix** — reproduce a bug, trace its cause, write a regression test and
+  verify the fix. A second repair requires new evidence.
+- **devflow** — take an idea through design, planning, build, verification and
+  review to an authorized PR. Unexpected failures use debug-fix and share its
+  two-attempt budget. Both skills can switch eligible models on quota limits
+  when the host supports routing. Keep their bundled copies of
+  `references/routing.md` identical so either skill can be installed alone.
 - **autopilot** — plans a task, runs it through subagents, reviews the
   result, loops fixes until clean. Claude Code only.
 - **yolo** — unattended task execution: asks up front, then plan → spawn
