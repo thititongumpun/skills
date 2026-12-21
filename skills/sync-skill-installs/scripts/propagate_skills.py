@@ -1,5 +1,4 @@
 """Share installed skills without replacing agent-specific copies or plugin versions."""
-import json
 import os
 from pathlib import Path
 
@@ -64,40 +63,22 @@ def dedupe_codex(home, skills, extra_skills):
             raw = config.read_text()
             start = "# BEGIN sync-skill-installs: Codex Superpowers"
             end = "# END sync-skill-installs: Codex Superpowers"
-            unowned = raw
-            if start in raw and end in raw:
-                before, block = raw.split(start, 1)
-                after = block.split(end, 1)[1]
-                unowned = before.rstrip() + "\n" + after
+            # Retire only the old sync-owned rules. Keep manual exclusions.
+            markers = raw.splitlines()
+            updated = raw
+            if start in markers and end in markers:
+                first, last = markers.index(start), markers.index(end)
+                if first < last:
+                    lines = raw.splitlines(keepends=True)
+                    updated = "".join(lines[:first] + lines[last + 1:])
             try:
-                settings = tomllib.loads(unowned)
+                settings = tomllib.loads(updated)
             except ValueError as error:
                 print(f"SKIP Codex duplicate check: {error}")
-                settings = {}
-            native = set()
-            if settings.get("plugins", {}).get("superpowers@openai-curated", {}).get("enabled"):
-                cache = codex / "plugins/cache/openai-curated/superpowers"
-                candidates = [p for p in cache.glob("*/skills") if p.is_dir()]
-                if candidates:
-                    installed = max(candidates, key=lambda path: path.parent.stat().st_mtime)
-                    native = {path.parent.name for path in installed.glob("*/SKILL.md")}
-            existing = settings.get("skills", {}).get("config", [])
-            configured = {rule.get("path") for rule in existing}
-            duplicates = sorted(
-                str(skills[name] / "SKILL.md") for name in native & skills.keys()
-                if str(skills[name] / "SKILL.md") not in configured
-            )
-            updated = unowned.rstrip() + "\n" if unowned != raw else raw
-            if duplicates:
-                blocks = "".join(
-                    f"\n[[skills.config]]\npath = {json.dumps(path, ensure_ascii=False)}\nenabled = false\n"
-                    for path in duplicates
-                )
-                updated = unowned.rstrip() + f"\n\n{start}\n" + blocks + end + "\n"
+                return
             if updated != raw:
-                tomllib.loads(updated)
                 config.write_text(updated)
-            print(f"Codex: {len(duplicates)} duplicate entries managed by path")
+                print("Codex: removed legacy Superpowers exclusions")
     # Codex reads ~/.agents/skills natively; link only extra skills not in ~/.agents/skills.
     if codex.is_dir():
         codex_native = codex_plugin_skill_names(codex, settings)

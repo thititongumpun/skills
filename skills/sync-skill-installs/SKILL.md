@@ -101,10 +101,12 @@ outside `~/.agents/skills`) Codex (`~/.codex/skills`). For Claude Code,
 it syncs each existing profile at `~/.claude`, `~/.claude-api`, and the directory
 set by `CLAUDE_CONFIG_DIR`, skipping skills supplied by that profile's enabled
 plugins (matching both folder name and frontmatter `name`). The sync preserves
-existing provider-local skills, with the duplicate cleanup in step 5. With
-Python 3.11+, Codex keeps its installed native plugins for overlapping skills
-and manages path-specific exclusions for shared Superpowers copies. Restart the
-agents and check skill discovery in the ones you use.
+existing provider-local skills, with the duplicate cleanup in step 5. Codex uses local
+Superpowers skills from `~/.agents/skills`. Sync never disables local copies
+based on plugin cache contents. With Python 3.11+ it removes the old marked
+Superpowers exclusion block, preserving manual rules and plugin settings.
+To avoid duplicate entries, disable the Codex Superpowers plugin once local
+copies are installed. Restart the agents and check skill discovery in the ones you use.
 
 ## Agent tools (context-mode + CodeGraph)
 
