@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install or repair context-mode + CodeGraph for every agent on this machine.
+"""Install or repair context-mode, CodeGraph, ripgrep, rtk limits, and global search rules.
 
 Idempotent: rerun any time (it is also the repair after a node/nvm upgrade,
 because the absolute paths below are re-resolved on every run).
@@ -11,15 +11,23 @@ because the absolute paths below are re-resolved on every run).
   4. Antigravity has no installer in either tool: add both MCP servers to its
      mcp_config.json (native ~/.gemini/antigravity, each T3 Code Antigravity provider home,
      plus the Windows-side one under WSL, which reaches WSL through wsl.exe).
+  5. ripgrep (rg): brew on macOS or official musl tarball -> ~/.local/bin/rg on Linux.
+  6. rtk config: tighten grep_max_results/grep_max_per_file and ignore_dirs when present.
+  7. Global agent instructions (CLAUDE.md / AGENTS.md / GEMINI.md): upsert Bounded search block.
 
 Codex keeps a per-hook trust hash; a newly added hook waits for the user to approve it
 in Codex (/hooks). This script never writes that hash.
 """
 import json
 import os
+import platform
+import re
 import shutil
 import subprocess
 import sys
+import tarfile
+import tempfile
+import urllib.request
 from pathlib import Path
 
 HOME = Path.home()
@@ -129,6 +137,148 @@ for cfg, wrap, with_cg in targets:
     d.setdefault("mcpServers", {}).update(want)
     save_json(cfg, d)
     print(f"+ {cfg}: {', '.join(want)}")
+
+# 5. ripgrep (rg) — keeps grep and `rtk grep` honoring .gitignore and skipping .git
+rg_bin = shutil.which("rg") or (str(HOME / ".local/bin/rg") if (HOME / ".local/bin/rg").exists() else None)
+if rg_bin:
+    print(f"= rg already installed ({rg_bin})")
+else:
+    sys_name = platform.system().lower()
+    arch = platform.machine().lower()
+    if sys_name == "darwin" and shutil.which("brew"):
+        run(["brew", "install", "ripgrep"])
+    elif sys_name == "linux" and arch in ("x86_64", "amd64", "aarch64", "arm64"):
+        target_triple = "x86_64-unknown-linux-musl" if arch in ("x86_64", "amd64") else "aarch64-unknown-linux-musl"
+        try:
+            req = urllib.request.Request(
+                "https://api.github.com/repos/BurntSushi/ripgrep/releases/latest",
+                headers={"User-Agent": "setup-agent-tools"},
+            )
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                tag = json.loads(resp.read().decode())["tag_name"]
+            url = f"https://github.com/BurntSushi/ripgrep/releases/download/{tag}/ripgrep-{tag}-{target_triple}.tar.gz"
+            with tempfile.TemporaryDirectory() as td:
+                tgz = Path(td) / "rg.tar.gz"
+                urllib.request.urlretrieve(url, tgz)
+                with tarfile.open(tgz, "r:gz") as tf:
+                    member = next(m for m in tf.getmembers() if m.name.endswith("/rg"))
+                    dst = HOME / ".local/bin/rg"
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    with tf.extractfile(member) as src, open(dst, "wb") as out:
+                        shutil.copyfileobj(src, out)
+                    dst.chmod(0o755)
+            print(f"+ rg {tag} installed to {HOME / '.local/bin/rg'}")
+        except Exception as exc:
+            problems.append(f"rg install failed: {exc}")
+    else:
+        print(f"SKIP rg: unsupported platform {sys_name}/{arch} (install ripgrep manually)")
+
+# 6. rtk config — cap grep output and ignore generated/index directories
+rtk_bin = shutil.which("rtk") or (str(HOME / ".local/bin/rtk") if (HOME / ".local/bin/rtk").exists() else None)
+if rtk_bin:
+    r = subprocess.run([rtk_bin, "config"], text=True, capture_output=True)
+    m = re.search(r"^Config:\s*(.+)$", r.stdout, re.MULTILINE)
+    rtk_cfg = Path(m.group(1).strip()) if m else (HOME / ".config/rtk/config.toml")
+    if rtk_cfg.exists():
+        text = rtk_cfg.read_text()
+        updated = text
+        extra_ignores = [".codegraph", ".code-review-graph", "dist", "build", ".next"]
+
+        def patch_ignore_dirs(match):
+            body = match.group(1)
+            missing = [d for d in extra_ignores if f'"{d}"' not in body]
+            if not missing:
+                return match.group(0)
+            indent = "    "
+            ins = "".join(f'{indent}"{d}",\n' for d in missing)
+            if body.endswith("\n"):
+                return f"ignore_dirs = [{body}{ins}]"
+            return f"ignore_dirs = [{body}\n{ins}]"
+
+        updated = re.sub(r"ignore_dirs\s*=\s*\[([^\]]*)\]", patch_ignore_dirs, updated, count=1)
+
+        def cap_limit(key, cap):
+            def _sub(match):
+                val = int(match.group(1))
+                return f"{key} = {min(val, cap)}"
+            return lambda s: re.sub(rf"(?m)^{key}\s*=\s*(\d+)\s*$", _sub, s)
+
+        updated = cap_limit("grep_max_results", 50)(updated)
+        updated = cap_limit("grep_max_per_file", 5)(updated)
+        if updated != text:
+            shutil.copy2(rtk_cfg, rtk_cfg.with_name(rtk_cfg.name + ".bak-agent-tools"))
+            rtk_cfg.write_text(updated)
+            print(f"+ {rtk_cfg}: tightened grep limits and ignore_dirs")
+        else:
+            print(f"= {rtk_cfg} up to date")
+    else:
+        print(f"= {rtk_cfg} not found, skipping rtk tuning")
+else:
+    print("= rtk not installed, skipping rtk tuning")
+
+# 7. Global agent instructions — upsert Bounded search rule
+BOUNDED_SEARCH_BLOCK = """<!-- BOUNDED_SEARCH_START -->
+## Bounded search
+
+Keep code and text searches small so output never truncates:
+
+- In repos with `.codegraph/`, use CodeGraph first.
+- Otherwise start with filenames (`rg -l`, `git grep -l`, or Grep `files_with_matches`), then narrow by path/glob with `--max-columns=160` and a cap (`-m 5`, `| head -n 50`, or `head_limit`). Avoid unbounded `grep -rn`.
+- For large logs, diffs, or broad searches (> ~40 lines), run in `context-mode` (`ctx_execute`) and print only the answer.
+<!-- BOUNDED_SEARCH_END -->"""
+
+instruction_files = []
+for parent, filename in (
+    (HOME / ".claude", "CLAUDE.md"),
+    (HOME / ".claude-api", "CLAUDE.md"),
+    (HOME / ".codex", "AGENTS.md"),
+    (HOME / ".gemini", "GEMINI.md"),
+):
+    if parent.is_dir():
+        instruction_files.append(parent / filename)
+if os.environ.get("CLAUDE_CONFIG_DIR"):
+    cc_dir = Path(os.environ["CLAUDE_CONFIG_DIR"])
+    if cc_dir.is_dir():
+        instruction_files.append(cc_dir / "CLAUDE.md")
+
+seen_files = set()
+for md in instruction_files:
+    key = str(md.resolve())
+    if key in seen_files:
+        continue
+    seen_files.add(key)
+    old = md.read_text() if md.exists() else ""
+    if "<!-- BOUNDED_SEARCH_START -->" in old and "<!-- BOUNDED_SEARCH_END -->" in old:
+        new = re.sub(
+            r"<!-- BOUNDED_SEARCH_START -->.*?<!-- BOUNDED_SEARCH_END -->",
+            BOUNDED_SEARCH_BLOCK,
+            old,
+            count=1,
+            flags=re.DOTALL,
+        )
+    elif re.search(r"(?m)^## Bounded search\s*$", old):
+        new = re.sub(
+            r"(?ms)^## Bounded search\s*\n.*?(?=\n\n?(?:## |<claude-mem-context>)|\s*\Z)",
+            BOUNDED_SEARCH_BLOCK,
+            old,
+            count=1,
+        )
+    elif "<claude-mem-context>" in old:
+        new = old.replace("<claude-mem-context>", BOUNDED_SEARCH_BLOCK + "\n\n<claude-mem-context>", 1)
+    elif old.strip():
+        new = old.rstrip() + "\n\n" + BOUNDED_SEARCH_BLOCK + "\n"
+    else:
+        new = BOUNDED_SEARCH_BLOCK + "\n"
+    if new and not new.endswith("\n"):
+        new += "\n"
+
+    if new != old:
+        if md.exists():
+            shutil.copy2(md, md.with_name(md.name + ".bak-agent-tools"))
+        md.write_text(new)
+        print(f"+ {md}: updated Bounded search block")
+    else:
+        print(f"= {md} up to date")
 
 print("\nDONE" if not problems else "\nPROBLEMS:\n- " + "\n- ".join(problems))
 print("Restart each agent. New Codex hooks need approval in Codex (/hooks).")

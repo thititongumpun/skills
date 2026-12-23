@@ -23,7 +23,13 @@ Check tools once and include the rules in each authorized handoff.
   and searches over output. Preserve the producer exit status separately.
 - When the repo root contains `.codegraph/`, use `codegraph_explore` or
   `codegraph explore` first. Map affected callers and tests before edits.
-  Without an index use direct source search. Leave indexing to the user.
+  Leave indexing to the user.
+- Keep text searches bounded: list matching files first (`rg -l`, `git grep -l`,
+  or native Grep `files_with_matches`), then narrow by path/glob with
+  `--max-columns=160` and capped output (`-m 5`, `head -n 50`, or `head_limit`).
+  Avoid unbounded `grep -rn`. When searching large command output (`rtk proxy`),
+  logs, or diffs, filter inside `context-mode` (`ctx_execute`) and print only
+  the answer.
 - Apply `ponytail` full to plans, tests and code. Reuse existing helpers and
   keep changes focused. If a tool is missing, report it and use ordinary
   commands, direct inspection and the same quality rules. No auto-installs.
@@ -103,5 +109,5 @@ Carry approved constraints and verification evidence across handoffs.
 - Phase 2 works from the doc file, not the chat. On compaction retain user decisions,
   file paths, evidence, outstanding checks and remaining attempts.
 - Subagents get a file path, not pasted content.
-- Big output: `rtk` first; context-mode (`ctx_execute`) when present, print only the answer.
+- Big output: `rtk` first; cap search output (files first, `-m 5`, `head -n 50`); use context-mode (`ctx_execute`) for large logs, diffs or broad searches and print only the answer.
 - Report material findings, switches and blockers briefly.

@@ -28,7 +28,13 @@ of the `ponytail` skill once. Apply these rules to any authorized handoff too.
 - In indexed repos, start code lookup with `codegraph_explore` or
   `codegraph explore "<symbol or question>"`. Trace callers before changing
   shared code. Check current source for gaps or stale results. Without an
-  index, skip CodeGraph and use normal search. Leave indexing to the user.
+  index, skip CodeGraph and use bounded search. Leave indexing to the user.
+- Keep text searches bounded: find files first (`rg -l`, `git grep -l`, or
+  native Grep `files_with_matches`), then narrow by path/glob with
+  `--max-columns=160` and capped results (`-m 5`, `head -n 50`, or `head_limit`).
+  Avoid unbounded `grep -rn`. Filter large command output (`rtk proxy`),
+  logs, or traces inside `context-mode` (`ctx_execute`) when present and
+  print only the answer.
 - Read `ponytail` and apply full mode to the plan, patch and tests. Reuse an
   existing seam or helper, keep the diff focused and retain regression coverage.
   If tooling is missing, mention the gap and use direct commands, source

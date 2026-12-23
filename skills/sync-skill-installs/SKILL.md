@@ -125,6 +125,10 @@ no repo needed) and is safe to rerun:
   home, and on WSL adds both servers to the Windows-side
   `%USERPROFILE%\.gemini\antigravity\mcp_config.json` via `wsl.exe -e <abs path>`.
   Paths are re-resolved each run, so rerun after an nvm/node change.
+- **Bounded search defaults**: installs `rg` (`ripgrep`, brew on macOS / musl binary to
+  `~/.local/bin/rg` on Linux) if missing, tightens `rtk` grep limits (`50` max / `5` per file)
+  and `ignore_dirs` when present, and upserts the `<!-- BOUNDED_SEARCH_START -->` rule in
+  `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and `~/.gemini/GEMINI.md`.
 
 Report the PASS/SKIPPED table and any `PROBLEMS`. Tell the user: restart every agent;
 a new Codex hook waits for approval in Codex (`/hooks`) — never write its trust hash.

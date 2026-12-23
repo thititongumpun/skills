@@ -29,7 +29,8 @@ confluent|soft|confluent-kafka-admin, confluent-kafka-developer|emitted CLI comm
 terraform|soft|confluent-kafka-admin|can't fmt/validate the TF it writes
 archify|soft|explain-repo|no HTML/SVG picture; degrades to a mermaid fence
 codegraph|soft|explain-repo|no symbol graph; falls back to reading entrypoints, shallower map
-rtk|soft|autopilot, yolo|shell calls aren't token-optimized
+rtk|soft|autopilot, yolo, devflow, debug-fix|shell calls aren't token-optimized
+rg|soft|devflow, debug-fix, rtk|grep falls back to GNU grep (scans .git/ignored dirs, bloats output)
 EOF
 
 have() {
@@ -72,6 +73,8 @@ fix_for() {
     python3)   case $OS in mac) echo "brew install python" ;; win) echo "scoop install python" ;;
                            *) echo "sudo apt install python3" ;; esac ;;
     rtk)       echo "optional; skip unless you already use rtk" ;;
+    rg)        case $OS in mac) echo "brew install ripgrep" ;; win) echo "scoop install ripgrep" ;;
+                           *) echo "sudo apt install ripgrep  (or install BurntSushi/ripgrep release to ~/.local/bin/rg)" ;; esac ;;
     docker)    echo "https://docs.docker.com/engine/install/" ;;
     jq)        case $OS in mac) echo "brew install jq" ;; win) echo "scoop install jq" ;;
                            *) echo "sudo apt install jq" ;; esac ;;

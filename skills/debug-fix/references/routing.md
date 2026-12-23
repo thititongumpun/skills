@@ -46,7 +46,7 @@ a switch or independent review that did not happen.
 Pass scope, approved decisions, file paths and ownership, initial working
 changes, reproduction, expected vs actual, attempts and disproved hypotheses,
 available tool rules (rtk proxy for raw output, indexed CodeGraph first,
-ponytail full), and the next acceptance check. Use concise redacted excerpts.
+bounded search via rg -l/head or ctx_execute, ponytail full), and the next acceptance check. Use concise redacted excerpts.
 On return include diff scope, commands, producer exit codes, before/after
 results, checks skipped and remaining uncertainty. Preserve these details
 through compaction. For delegated fixes the parent reruns the original
