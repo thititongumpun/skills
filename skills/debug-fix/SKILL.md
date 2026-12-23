@@ -29,12 +29,15 @@ of the `ponytail` skill once. Apply these rules to any authorized handoff too.
   `codegraph explore "<symbol or question>"`. Trace callers before changing
   shared code. Check current source for gaps or stale results. Without an
   index, skip CodeGraph and use bounded search. Leave indexing to the user.
-- Keep text searches bounded: find files first (`rg -l`, `git grep -l`, or
-  native Grep `files_with_matches`), then narrow by path/glob with
-  `--max-columns=160` and capped results (`-m 5`, `head -n 50`, or `head_limit`).
-  Avoid unbounded `grep -rn`. Filter large command output (`rtk proxy`),
-  logs, or traces inside `context-mode` (`ctx_execute`) when present and
-  print only the answer.
+- Keep code reading and text searches bounded: read source with `Read(offset, limit)`
+  (initially 150–250 lines) — never Bash `cat` or `rtk read` for full files (without
+  a Read tool, request only the needed line range). For text search, find files first
+  (`rg -l`, `git grep -l`, or native Grep `files_with_matches`), then narrow by
+  path/glob with `--max-columns=160` and capped results (`-m 5`, `head -n 50`, or
+  `head_limit`); avoid unbounded `grep -rn`. Filter large command output (`rtk proxy`),
+  logs, or traces inside `context-mode` (`ctx_execute`) when present and print only
+  the answer. On `"Cut, ... B"`, use the suggested `ctx_search` or ranged `Read` —
+  never repeat the same command.
 - Read `ponytail` and apply full mode to the plan, patch and tests. Reuse an
   existing seam or helper, keep the diff focused and retain regression coverage.
   If tooling is missing, mention the gap and use direct commands, source

@@ -24,12 +24,15 @@ Check tools once and include the rules in each authorized handoff.
 - When the repo root contains `.codegraph/`, use `codegraph_explore` or
   `codegraph explore` first. Map affected callers and tests before edits.
   Leave indexing to the user.
-- Keep text searches bounded: list matching files first (`rg -l`, `git grep -l`,
-  or native Grep `files_with_matches`), then narrow by path/glob with
-  `--max-columns=160` and capped output (`-m 5`, `head -n 50`, or `head_limit`).
-  Avoid unbounded `grep -rn`. When searching large command output (`rtk proxy`),
-  logs, or diffs, filter inside `context-mode` (`ctx_execute`) and print only
-  the answer.
+- Keep code reading and text searches bounded: read source with `Read(offset, limit)`
+  (initially 150–250 lines) — never Bash `cat` or `rtk read` for full files (without
+  a Read tool, request only the needed line range). For text search, list matching
+  files first (`rg -l`, `git grep -l`, or native Grep `files_with_matches`), then
+  narrow by path/glob with `--max-columns=160` and capped output (`-m 5`, `head -n 50`,
+  or `head_limit`); avoid unbounded `grep -rn`. Filter large command output
+  (`rtk proxy`), logs, or diffs inside `context-mode` (`ctx_execute`) and print only
+  the answer. On `"Cut, ... B"`, use the suggested `ctx_search` or ranged `Read` —
+  never repeat the same command.
 - Apply `ponytail` full to plans, tests and code. Reuse existing helpers and
   keep changes focused. If a tool is missing, report it and use ordinary
   commands, direct inspection and the same quality rules. No auto-installs.

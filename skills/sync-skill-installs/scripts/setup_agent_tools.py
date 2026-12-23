@@ -220,11 +220,12 @@ else:
 BOUNDED_SEARCH_BLOCK = """<!-- BOUNDED_SEARCH_START -->
 ## Bounded search
 
-Keep code and text searches small so output never truncates:
+Keep code reading and text searches small so output never truncates:
 
-- In repos with `.codegraph/`, use CodeGraph first.
-- Otherwise start with filenames (`rg -l`, `git grep -l`, or Grep `files_with_matches`), then narrow by path/glob with `--max-columns=160` and a cap (`-m 5`, `| head -n 50`, or `head_limit`). Avoid unbounded `grep -rn`.
-- For large logs, diffs, or broad searches (> ~40 lines), run in `context-mode` (`ctx_execute`) and print only the answer.
+- Source code: use CodeGraph first when `.codegraph/` exists; otherwise use `Read(offset, limit)` (initially 150–250 lines). Never use Bash `cat` or `rtk read` to inspect entire source files. Without a Read tool, request only the needed line range.
+- Text search: start with filenames (`rg -l`, `git grep -l`, or Grep `files_with_matches`), then narrow by path/glob with `--max-columns=160` and a cap (`-m 5`, `| head -n 50`, or `head_limit`). Avoid unbounded `grep -rn`.
+- Large output (> ~40 lines of logs, diffs, or broad searches): run in `context-mode` (`ctx_execute`) and print only the answer.
+- On `"Cut, ... B"`: use the suggested `ctx_search` for targeted retrieval, or ranged `Read` for contiguous source. Never repeat the same command to recover truncated output.
 <!-- BOUNDED_SEARCH_END -->"""
 
 instruction_files = []
