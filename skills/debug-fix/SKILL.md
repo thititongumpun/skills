@@ -62,7 +62,9 @@ without starting another workflow, shipping, or resetting the attempt count.
 
 ## Trace the failure
 
-Start with `systematic-debugging`. Capture the smallest failing input, expected
+Start with `systematic-debugging`. If repo-root `MEMORY.md` exists, read it
+for prior attempts and known dead ends (verify against current code and flag
+stale entries). Capture the smallest failing input, expected
 behavior, actual outcome and environment. Check the original error, recent
 changes and a working comparison. Follow the failing value across boundaries
 to the first point where it differs from the expected value.
@@ -116,8 +118,13 @@ nearby unaffected case and run relevant project checks. For flaky or slow
 behavior compare repeated runs under the baseline conditions. Review the diff.
 Report the cause and evidence, changes, checks and remaining uncertainty.
 Distinguish a passing local test from an unverified production outcome.
-For recurring bugs suggest one durable prevention measure. Checkpoint only
-at interruption or handoff, using the routing guide.
+For recurring bugs suggest one durable prevention measure. For non-trivial
+fixes or disproved approaches, append concise dated `Worked` / `Didn't work`
+bullets (what was tried + evidence, no secrets) to repo-root `MEMORY.md` and
+list added or flagged lines in the report so the human can prune wrong entries.
+If diagnosis uncovers a bottleneck and the user wants open-ended numeric
+optimization instead of a targeted fix, hand off to `metric-loop`.
+Checkpoint only at interruption or handoff, using the routing guide.
 
 Example: if a saved setting disappears after restart, compare the submitted
 value, persisted value and reloaded value. If the store contains `false` but

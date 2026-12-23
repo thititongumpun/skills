@@ -129,6 +129,9 @@ no repo needed) and is safe to rerun:
   `~/.local/bin/rg` on Linux) if missing, tightens `rtk` grep limits (`50` max / `5` per file)
   and `ignore_dirs` when present, and upserts the `<!-- BOUNDED_SEARCH_START -->` rule in
   `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and `~/.gemini/GEMINI.md`.
+- **400k auto-compact default**: resets stale `>400k` `autoCompactWindow` (or
+  `CLAUDE_CODE_AUTO_COMPACT_WINDOW`) overrides in Claude Code profile `settings.json`
+  files back to `"auto"` (Claude Code's 400k default).
 
 Report the PASS/SKIPPED table and any `PROBLEMS`. Tell the user: restart every agent;
 a new Codex hook waits for approval in Codex (`/hooks`) — never write its trust hash.

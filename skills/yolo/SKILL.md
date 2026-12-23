@@ -1,7 +1,7 @@
 ---
 name: yolo
 argument-hint: "<task to run unattended>"
-description: You Only Live Once — unattended task execution while the user is away. Asks everything up front in one burst, then goes fully silent — plans and reviews on Fable, executes on cheaper Sonnet subagents (escalating to Opus, then Fable, on a miss), and finishes with a ponytail + i-have-adhd summary; unsafe or irreversible actions are skipped and logged instead of blocking. Use when the user says "yolo", "/yolo <task>", "do it all while I'm away/eating/sleeping", or "run this unattended, don't ask me anything". Claude Code only.
+description: You Only Live Once — unattended task execution or overnight numeric-goal optimization (via metric-loop) while the user is away. Asks everything up front in one burst, then goes fully silent — plans and reviews on Fable, executes on cheaper Sonnet subagents (or loops hypotheses keeping only verified metric improvements), records Worked/Didn't work in MEMORY.md, compacts at min(400k, model limit), and finishes with a ponytail + i-have-adhd summary; unsafe or irreversible actions are skipped and logged instead of blocking. Use when the user says "yolo", "/yolo <task>", "do it all while I'm away/eating/sleeping", "run this unattended, don't ask me anything", or wants an overnight numeric-goal optimization loop ("ลองตอนกลางคืน", "metric loop", "optimize overnight"). Claude Code only.
 ---
 
 # yolo — You Only Live Once
@@ -11,12 +11,21 @@ eating, sleeping, away. After the one up-front question burst below, no human
 answers anything until they're back. Do not do the work yourself; deploy
 subagents and coordinate.
 
-This skill IS the `autopilot` flow with six overrides. Follow `autopilot`'s
+This skill IS the `autopilot` flow with seven overrides (plus an overnight
+numeric-goal loop mode). Follow `autopilot`'s
 Phase 1 (Plan) → Phase 2 (Execute) → Phase 3 (Review) → Phase 4 (Fix loop)
 exactly — same dispatch rules (one Agent call per task, parallel only for
 different-file tasks, subagents don't spawn subagents, round cap default 2) —
 with the changes below. If `rtk` is on the machine, shell commands (yours and
 every subagent's) go through it; say so in each subagent's brief.
+
+**Numeric-goal loop mode (overnight optimization):** when the user gives a
+measurable numeric goal + benchmark/eval command (latency, test runtime, bundle
+size, score, throughput) instead of a fixed feature list, read and follow
+`metric-loop` (`.agents/skills/metric-loop/SKILL.md`, else
+`~/.agents/skills/metric-loop/SKILL.md`, else your native skill list) instead
+of `autopilot`'s static Phase 1–4 task plan, keeping Overrides 1, 3, 4, 5, 6,
+and 7 in force.
 
 ## Override 1 — Ask everything up front, then go silent (the defining rule)
 
@@ -130,3 +139,17 @@ under **What I assumed** naming the ceiling and upgrade path (Override 4's
 example shows the shape). The guardrail still holds — validation, data-loss
 error handling, security, accessibility, anything explicitly requested — no
 human is awake to catch a shortcut that ate a safety check.
+
+## Override 7 — Project memory (`MEMORY.md`) & 400k compaction
+
+- **Plain markdown memory (`MEMORY.md`)**: read repo-root `MEMORY.md` before
+  starting so overnight runs never repeat known dead ends; verify entries
+  against current code and flag stale ones. Before finishing, append concise
+  dated one-line `Worked` / `Didn't work` bullets (what was tried + evidence,
+  no secrets) and add one line under **What you need to do next** reminding the
+  user to review and delete any wrong AI memory entries in the morning.
+- **Compact at `min(400k, model limit)`**: compact orchestrator context at or
+  before 400k tokens on 1M models (matching Claude Code's default) or before
+  the native auto-compact ceiling on 200k models (never stretching to 1M
+  overnight), relying on `.claude/autopilot-tasks.md` and `MEMORY.md` on disk
+  between phases, fix rounds, or optimization iterations.

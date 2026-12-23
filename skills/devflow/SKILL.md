@@ -15,7 +15,9 @@ Honor a specified starting phase. Otherwise start from the earliest missing
 deliverable. Use an approved plan for build, an approved design for planning,
 phase 1 for a new idea, or phase 0 when asked to suggest ideas. Ask only if the intended scope or approval is
 unclear. Route a standalone bug directly to `debug-fix` and stop at its
-requested outcome. A detailed feature request is not plan approval.
+requested outcome. Route an open-ended numeric optimization goal (latency,
+test runtime, bundle size, eval score, throughput) to `metric-loop` (or `yolo`
+when unattended overnight). A detailed feature request is not plan approval.
 
 Check tools once and include the rules in each authorized handoff.
 
@@ -36,6 +38,9 @@ Check tools once and include the rules in each authorized handoff.
 - Apply `ponytail` full to plans, tests and code. Reuse existing helpers and
   keep changes focused. If a tool is missing, report it and use ordinary
   commands, direct inspection and the same quality rules. No auto-installs.
+- If `MEMORY.md` exists at repo root, read it before planning or building so
+  failed approaches aren't repeated. Verify entries against current code and
+  flag stale or wrong ones for the user to prune.
 
 ## Phases
 
@@ -58,7 +63,11 @@ Check tools once and include the rules in each authorized handoff.
 - `to-tickets`/`code-review` want `setup-matt-pocock-skills` once; without it use `.scratch/<feature>/issues/`.
 - Reuse a ticket review only if it covers the final verified diff. Respect the user’s commit and publication scope.
 - Review fixes loop to phase 3 at most twice, then hand back.
-- `autopilot`/`yolo` plan for themselves: use them instead of devflow, never in phase 3.
+- `autopilot`/`yolo` plan for themselves: use them instead of devflow, never in phase 3 (both also support `metric-loop` for numeric optimization).
+- Before closing (phase 6 or final handback), append concise dated one-line
+  `Worked` / `Didn't work` bullets (what was tried + evidence, no secrets) to
+  repo-root `MEMORY.md` for non-trivial findings or dead ends, and list added
+  or flagged lines in the handback so the human can delete anything wrong.
 
 ## Checkpoints and recovery
 
@@ -109,8 +118,12 @@ Carry approved constraints and verification evidence across handoffs.
   phase 2, build inline. Tests and the one review still run.
   Only big work gets tickets and subagents.
 - Read a phase skill when entering it, once per session. Never preload the others.
-- Phase 2 works from the doc file, not the chat. On compaction retain user decisions,
-  file paths, evidence, outstanding checks and remaining attempts.
+- Phase 2 works from the doc file, not the chat. Compact at or before
+  `min(400k, model limit)` (400k on 1M models, matching Claude Code's default;
+  before the native auto-compact ceiling on 200k models — compact at phase
+  boundaries rather than stretching to 1M). On compaction retain user
+  decisions, file paths, evidence, outstanding checks, remaining attempts and
+  `MEMORY.md` deltas.
 - Subagents get a file path, not pasted content.
 - Big output: `rtk` first; cap search output (files first, `-m 5`, `head -n 50`); use context-mode (`ctx_execute`) for large logs, diffs or broad searches and print only the answer.
 - Report material findings, switches and blockers briefly.

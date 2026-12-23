@@ -14,6 +14,7 @@ because the absolute paths below are re-resolved on every run).
   5. ripgrep (rg): brew on macOS or official musl tarball -> ~/.local/bin/rg on Linux.
   6. rtk config: tighten grep_max_results/grep_max_per_file and ignore_dirs when present.
   7. Global agent instructions (CLAUDE.md / AGENTS.md / GEMINI.md): upsert Bounded search block.
+  8. Claude Code profiles: reset >400k autoCompactWindow overrides back to "auto" (400k default).
 
 Codex keeps a per-hook trust hash; a newly added hook waits for the user to approve it
 in Codex (/hooks). This script never writes that hash.
@@ -286,6 +287,58 @@ for md in instruction_files:
         print(f"+ {md}: updated Bounded search block")
     else:
         print(f"= {md} up to date")
+
+# 8. Claude Code auto-compact window — keep at Claude Code's 400k default ("auto"),
+#    resetting stale >400k (e.g. 1000000) overrides without shrinking smaller custom caps.
+COMPACT_CEILING = 400_000
+
+
+def parse_token_count(val):
+    if isinstance(val, bool):
+        return None
+    if isinstance(val, (int, float)):
+        return int(val)
+    if isinstance(val, str):
+        m = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*([kKmM]?)\s*", val)
+        if m:
+            mult = {"": 1, "k": 1_000, "m": 1_000_000}[m.group(2).lower()]
+            return int(float(m.group(1)) * mult)
+    return None
+
+
+claude_profiles = [HOME / ".claude", HOME / ".claude-api"]
+if os.environ.get("CLAUDE_CONFIG_DIR"):
+    claude_profiles.append(Path(os.environ["CLAUDE_CONFIG_DIR"]))
+
+seen_cfgs = set()
+for prof in claude_profiles:
+    cfg = prof / "settings.json"
+    if not cfg.exists():
+        continue
+    key = str(cfg.resolve())
+    if key in seen_cfgs:
+        continue
+    seen_cfgs.add(key)
+    d = load_json(cfg)
+    changed = 0
+    if (parse_token_count(d.get("autoCompactWindow")) or 0) > COMPACT_CEILING:
+        d["autoCompactWindow"] = "auto"
+        changed += 1
+    ms = d.get("modelSettings")
+    if isinstance(ms, dict):
+        for model_cfg in ms.values():
+            if isinstance(model_cfg, dict) and (parse_token_count(model_cfg.get("autoCompactWindow")) or 0) > COMPACT_CEILING:
+                model_cfg["autoCompactWindow"] = "auto"
+                changed += 1
+    env = d.get("env")
+    if isinstance(env, dict) and (parse_token_count(env.get("CLAUDE_CODE_AUTO_COMPACT_WINDOW")) or 0) > COMPACT_CEILING:
+        del env["CLAUDE_CODE_AUTO_COMPACT_WINDOW"]
+        changed += 1
+    if changed:
+        save_json(cfg, d)
+        print(f"+ {cfg}: reset {changed} autoCompactWindow override(s) >400k to 'auto'")
+    else:
+        print(f"= {cfg}: autoCompactWindow <=400k/auto")
 
 print("\nDONE" if not problems else "\nPROBLEMS:\n- " + "\n- ".join(problems))
 print("Restart each agent. New Codex hooks need approval in Codex (/hooks).")

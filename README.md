@@ -107,10 +107,20 @@ tool).
   two-attempt budget. Both skills can switch eligible models on quota limits
   when the host supports routing. Keep their bundled copies of
   `references/routing.md` identical so either skill can be installed alone.
+- **metric-loop** — iterative numeric-goal optimization loop for any agent
+  (daytime watched or overnight via `yolo`): lock metric, guardrails, and
+  budget, measure baseline + noise floor, try one hypothesis per iteration on
+  an isolated branch, commit only verified gains beyond noise, revert misses,
+  record Worked/Didn't work in `MEMORY.md` for human pruning, and compact at
+  `min(400k, model limit)`.
 - **autopilot** — plans a task, runs it through subagents, reviews the
-  result, loops fixes until clean. Claude Code only.
-- **yolo** — unattended task execution: asks up front, then plan → spawn
-  subagents → execute → summarize fully silent, skips & logs unsafe actions.
+  result, loops fixes until clean (also routes numeric goals to `metric-loop`).
+  Claude Code only.
+- **yolo** — unattended task execution or overnight numeric-goal optimization
+  loop (via `metric-loop`): asks up front, then plan → execute or iterate
+  hypotheses keeping only verified gains on an isolated branch → summarize
+  fully silent, logs Worked/Didn't work to `MEMORY.md`, compacts at
+  `min(400k, model limit)`, and skips & logs unsafe actions for morning review.
   Claude Code only.
 - **repo-heal** — whole-repo bug/refactor sweep: cheap per-module reviews in
   parallel, one expensive final review, you pick what gets fixed.

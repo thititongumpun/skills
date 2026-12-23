@@ -38,6 +38,13 @@ If `rtk` is on the machine, shell commands — yours and every subagent's —
 go through it (`rtk git status`, `rtk cargo test`): same output, far fewer
 tokens. Say so in each subagent's brief; they don't inherit this.
 
+**Numeric-goal loop mode:** when the goal is optimizing a measurable number
+(latency, test runtime, bundle size, eval score, throughput) instead of a fixed
+task list, read and follow `metric-loop` (`.agents/skills/metric-loop/SKILL.md`,
+else `~/.agents/skills/metric-loop/SKILL.md`, else your native skill list)
+while keeping `autopilot`'s progress reporting, `.claude/autopilot-tasks.md`,
+`Build lazy`, and Phase 5 handback.
+
 ## Progress reporting
 
 The user is not driving this loop, so tell them where it is without being
@@ -93,6 +100,20 @@ the task list also lives on disk at `.claude/autopilot-tasks.md`.
 
 Rewrite the file yourself — don't delegate it to a subagent, and don't let a
 task agent edit it.
+
+### Project memory & 400k context budget
+
+- **Plain markdown memory (`MEMORY.md`)**: if repo-root `MEMORY.md` exists,
+  read it before Phase 1 and pass relevant `Worked` / `Didn't work` constraints
+  into task briefs so executors don't repeat dead ends. Verify entries against
+  current code and flag stale or wrong ones. Before finishing, append concise
+  dated one-line `Worked` / `Didn't work` bullets (what was tried + evidence,
+  no secrets) for non-trivial findings or failed attempts.
+- **Compact at `min(400k, model limit)`**: keep the orchestrator compact —
+  compact at or before 400k tokens on 1M models (matching Claude Code's
+  default) or before the native auto-compact ceiling on 200k models (at phase
+  or review-round boundaries, never stretching to 1M), relying on
+  `.claude/autopilot-tasks.md` and `MEMORY.md` on disk rather than chat history.
 
 **Report counts and phase, never time estimates.** Subagent duration isn't
 knowable in advance — "about 5 minutes left" would be invented. "4 of 7
@@ -301,6 +322,9 @@ three:
   "Next action" with no owner gets read as already done.
 - **Never drop a heading.** Nothing broke → write "Nothing broke." Nothing
   left → write "Nothing. It's done." A missing heading reads as unchecked.
+- If you added or flagged entries in `MEMORY.md`, add one line under **What you
+  need to do next** (`You: review and prune MEMORY.md — added N entries,
+  flagged M stale`) so wrong AI memories get deleted by a person.
 - Anything still broken at the fix-loop cap, and any task that failed and
   blocked others, goes under "What broke and got fixed" as `Still broken:`
   with what was tried. Do not quietly leave it out, and do not promote it to

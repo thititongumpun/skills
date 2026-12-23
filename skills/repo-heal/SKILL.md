@@ -56,7 +56,7 @@ Find the module boundaries the repo already declares, first match wins:
 2. Conventional dirs: `apps/*`, `packages/*`, `services/*`, `libs/*`, `cmd/*` + `internal/*`.
 3. Single package: top-level dirs under `src/` (or the package root), grouping tiny dirs together.
 
-Read the root README / CLAUDE.md / AGENTS.md and each module's own one. Use `codegraph_explore` if `.codegraph/` exists. Note each module's language, size (files/LOC), test command, and whether it touches auth, money, secrets, user input, or data writes ("risky").
+Read the root README / CLAUDE.md / AGENTS.md / MEMORY.md (if present; flag stale memory entries) and each module's own one. Use `codegraph_explore` if `.codegraph/` exists. Note each module's language, size (files/LOC), test command, and whether it touches auth, money, secrets, user input, or data writes ("risky").
 
 ## Step 2: Module review on cheap models (parallel, read-only)
 
@@ -124,6 +124,7 @@ Fixes alone decay: the next agent brings the same patterns back. Record only wha
 2. **Written conventions:** a rule that needs judgment ("money logic lives only in `billing/`", "all DB writes go through `store`") goes as one short line in the repo's agent file: `CLAUDE.md` / `AGENTS.md` (the module's own if the rule is local, the root one if repo-wide). Create the file only if none exists. No duplicates of what the file already says.
 3. **Decisions:** a refactor that moved a seam or renamed a concept gets an ADR and `GLOSSARY.md` entries via `mattpocock-skills:domain-modeling` (missing → preflight rules apply).
 4. **Guards:** every fixed bug keeps its regression test from Step 5; name it after the bug so nobody deletes it as noise.
+5. **Project memory:** record non-trivial `Worked` / `Didn't work` findings (with evidence, no secrets) in repo-root `MEMORY.md` and flag any stale entries so the user can prune wrong AI memories.
 
 Show the user the exact lines/config changes before writing them, then apply, then rerun lint and tests. Nothing came out of the fixes worth a rule → say so and skip.
 

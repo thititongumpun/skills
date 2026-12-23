@@ -48,7 +48,9 @@ changes, reproduction, expected vs actual, attempts and disproved hypotheses,
 available tool rules (rtk proxy for raw output, indexed CodeGraph first,
 ranged Read not Bash cat, bounded search via rg -l/head or ctx_execute, ponytail full), and the next acceptance check. Use concise redacted excerpts.
 On return include diff scope, commands, producer exit codes, before/after
-results, checks skipped and remaining uncertainty. Preserve these details
-through compaction. For delegated fixes the parent reruns the original
+results, checks skipped and remaining uncertainty. Compact at or before
+`min(400k, model limit)` (400k on 1M models, matching Claude Code's default;
+native ceiling on 200k models; avoid stretching to 1M) and preserve
+these details plus relevant `MEMORY.md` findings through compaction. For delegated fixes the parent reruns the original
 scenario, regression and an adjacent case. For high-impact work also seek a
 fresh independent review when authorized. Disclose unavailable checks.
