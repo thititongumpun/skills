@@ -176,9 +176,15 @@ else:
 # 6. rtk config — cap grep output and ignore generated/index directories
 rtk_bin = shutil.which("rtk") or (str(HOME / ".local/bin/rtk") if (HOME / ".local/bin/rtk").exists() else None)
 if rtk_bin:
-    r = subprocess.run([rtk_bin, "config"], text=True, capture_output=True)
-    m = re.search(r"^Config:\s*(.+)$", r.stdout, re.MULTILINE)
-    rtk_cfg = Path(m.group(1).strip()) if m else (HOME / ".config/rtk/config.toml")
+    def find_rtk_cfg():
+        r = subprocess.run([rtk_bin, "config"], text=True, capture_output=True)
+        m = re.search(r"^Config:\s*(.+)$", r.stdout, re.MULTILINE)
+        return Path(m.group(1).strip()) if m else (HOME / ".config/rtk/config.toml")
+
+    rtk_cfg = find_rtk_cfg()
+    if not rtk_cfg.exists():
+        run([rtk_bin, "config", "--create"])
+        rtk_cfg = find_rtk_cfg()
     if rtk_cfg.exists():
         text = rtk_cfg.read_text()
         updated = text
