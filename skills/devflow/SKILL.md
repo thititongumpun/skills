@@ -123,5 +123,5 @@ Carry approved constraints and verification evidence across handoffs.
   decisions, file paths, evidence, outstanding checks, remaining attempts and
   `MEMORY.md` deltas.
 - Subagents get a file path, not pasted content.
-- Big output: `rtk` first; keep each Bash call under 4 KB (`rg -l`, `-m 5`, `head -n 30`, one lookup per call); use `ctx_execute` (16 KB budget) for large logs, diffs or broad searches and print only the answer.
+- Big output: `rtk` first; keep each Bash call under 4 KB (`rg -l`, `-m 5`, `head -n 30`, one command per call); run logs, diffs or broad searches in `ctx_execute` and print only the answer, never a file dump.
 - Report material findings, switches and blockers briefly.
