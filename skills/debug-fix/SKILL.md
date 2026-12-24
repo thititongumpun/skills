@@ -29,15 +29,13 @@ of the `ponytail` skill once. Apply these rules to any authorized handoff too.
   `codegraph explore "<symbol or question>"`. Trace callers before changing
   shared code. Check current source for gaps or stale results. Without an
   index, skip CodeGraph and use bounded search. Leave indexing to the user.
-- Keep code reading and text searches bounded: read source with `Read(offset, limit)`
-  (initially 150–250 lines) — never Bash `cat` or `rtk read` for full files (without
-  a Read tool, request only the needed line range). For text search, find files first
-  (`rg -l`, `git grep -l`, or native Grep `files_with_matches`), then narrow by
-  path/glob with `--max-columns=160` and capped results (`-m 5`, `head -n 50`, or
-  `head_limit`); avoid unbounded `grep -rn`. Filter large command output (`rtk proxy`),
-  logs, or traces inside `context-mode` (`ctx_execute`) when present and print only
-  the answer. On `"Cut, ... B"`, use the suggested `ctx_search` or ranged `Read` —
-  never repeat the same command.
+- Follow the global `Bounded search` rule (stay under `context-mode`'s 4,096 B
+  Bash cap): source via CodeGraph or ranged `Read(offset, limit)` (never Bash
+  `cat`/`sed -n`/`head`/`rtk read`), one lookup per Bash call (parallel calls,
+  not `;`/`&&` chains), search with `rg -l` then `rg -n --max-columns=100 -m 5 | head -n 30`,
+  and route > ~30 lines / > 4 KB (logs, diffs, `-A/-B/-C` sweeps) through
+  `ctx_execute` (16 KB budget). On `"Cut, N B"`, call `ctx_search` or narrow via
+  ranged `Read` — never rerun the same command.
 - Read `ponytail` and apply full mode to the plan, patch and tests. Reuse an
   existing seam or helper, keep the diff focused and retain regression coverage.
   If tooling is missing, mention the gap and use direct commands, source

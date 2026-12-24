@@ -126,9 +126,11 @@ no repo needed) and is safe to rerun:
   `%USERPROFILE%\.gemini\antigravity\mcp_config.json` via `wsl.exe -e <abs path>`.
   Paths are re-resolved each run, so rerun after an nvm/node change.
 - **Bounded search defaults**: installs `rg` (`ripgrep`, brew on macOS / musl binary to
-  `~/.local/bin/rg` on Linux) if missing, tightens `rtk` grep limits (`50` max / `5` per file)
-  and `ignore_dirs` when present, and upserts the `<!-- BOUNDED_SEARCH_START -->` rule in
-  `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and `~/.gemini/GEMINI.md`.
+  `~/.local/bin/rg` on Linux) if missing, excludes `rg`/`grep`/`cat`/`head`/`tail` from
+  `rtk` hook rewrites (fixing `rtk grep -l` breakage and lossy double-filtering), tightens
+  `rtk` grep limits (`25` max / `5` per file) and `ignore_dirs`, and upserts the 4 KB-calibrated
+  `<!-- BOUNDED_SEARCH_START -->` rule in `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and
+  `~/.gemini/GEMINI.md`.
 - **400k auto-compact default**: resets stale `>400k` `autoCompactWindow` (or
   `CLAUDE_CODE_AUTO_COMPACT_WINDOW`) overrides in Claude Code profile `settings.json`
   files back to `"auto"` (Claude Code's 400k default).

@@ -12,8 +12,8 @@ because the absolute paths below are re-resolved on every run).
      mcp_config.json (native ~/.gemini/antigravity, each T3 Code Antigravity provider home,
      plus the Windows-side one under WSL, which reaches WSL through wsl.exe).
   5. ripgrep (rg): brew on macOS or official musl tarball -> ~/.local/bin/rg on Linux.
-  6. rtk config: tighten grep_max_results/grep_max_per_file and ignore_dirs when present.
-  7. Global agent instructions (CLAUDE.md / AGENTS.md / GEMINI.md): upsert Bounded search block.
+  6. rtk config: exclude rg/grep/cat/head/tail from hook rewrites, tighten grep limits and ignore_dirs.
+  7. Global agent instructions (CLAUDE.md / AGENTS.md / GEMINI.md): upsert 4 KB-calibrated Bounded search block.
   8. Claude Code profiles: reset >400k autoCompactWindow overrides back to "auto" (400k default).
 
 Codex keeps a per-hook trust hash; a newly added hook waits for the user to approve it
@@ -210,12 +210,33 @@ if rtk_bin:
                 return f"{key} = {min(val, cap)}"
             return lambda s: re.sub(rf"(?m)^{key}\s*=\s*(\d+)\s*$", _sub, s)
 
-        updated = cap_limit("grep_max_results", 50)(updated)
+        updated = cap_limit("grep_max_results", 25)(updated)
         updated = cap_limit("grep_max_per_file", 5)(updated)
+
+        # Exclude search/read commands that rtk grep/read break or double-filter
+        # (rtk grep parses -l as --max-len and rejects rg flags; rtk read causes lossy indexing under context-mode).
+        want_excludes = ["rg", "grep", "cat", "head", "tail"]
+
+        def patch_exclude_commands(match):
+            existing = re.findall(r'"([^"]+)"', match.group(1))
+            merged = existing + [c for c in want_excludes if c not in existing]
+            if merged == existing:
+                return match.group(0)
+            return "exclude_commands = [" + ", ".join(f'"{c}"' for c in merged) + "]"
+
+        if re.search(r"(?m)^exclude_commands\s*=\s*\[[^\]]*\]", updated):
+            updated = re.sub(r"(?m)^exclude_commands\s*=\s*\[([^\]]*)\]", patch_exclude_commands, updated, count=1)
+        elif re.search(r"(?m)^\[hooks\]\s*$", updated):
+            excl_line = "exclude_commands = [" + ", ".join(f'"{c}"' for c in want_excludes) + "]"
+            updated = re.sub(r"(?m)^(\[hooks\]\s*)$", rf"\1\n{excl_line}", updated, count=1)
+        else:
+            excl_line = "exclude_commands = [" + ", ".join(f'"{c}"' for c in want_excludes) + "]"
+            updated = updated.rstrip() + f"\n\n[hooks]\n{excl_line}\n"
+
         if updated != text:
             shutil.copy2(rtk_cfg, rtk_cfg.with_name(rtk_cfg.name + ".bak-agent-tools"))
             rtk_cfg.write_text(updated)
-            print(f"+ {rtk_cfg}: tightened grep limits and ignore_dirs")
+            print(f"+ {rtk_cfg}: updated exclude_commands, grep limits, and ignore_dirs")
         else:
             print(f"= {rtk_cfg} up to date")
     else:
@@ -223,16 +244,17 @@ if rtk_bin:
 else:
     print("= rtk not installed, skipping rtk tuning")
 
-# 7. Global agent instructions — upsert Bounded search rule
+# 7. Global agent instructions — upsert 4 KB-calibrated Bounded search rule
 BOUNDED_SEARCH_BLOCK = """<!-- BOUNDED_SEARCH_START -->
 ## Bounded search
 
-Keep code reading and text searches small so output never truncates:
+A Bash result over 4,096 bytes is cut by `context-mode` (you get a fragment and pay a second call). Stay under 4 KB:
 
-- Source code: use CodeGraph first when `.codegraph/` exists; otherwise use `Read(offset, limit)` (initially 150–250 lines). Never use Bash `cat` or `rtk read` to inspect entire source files. Without a Read tool, request only the needed line range.
-- Text search: start with filenames (`rg -l`, `git grep -l`, or Grep `files_with_matches`), then narrow by path/glob with `--max-columns=160` and a cap (`-m 5`, `| head -n 50`, or `head_limit`). Avoid unbounded `grep -rn`.
-- Large output (> ~40 lines of logs, diffs, or broad searches): run in `context-mode` (`ctx_execute`) and print only the answer.
-- On `"Cut, ... B"`: use the suggested `ctx_search` for targeted retrieval, or ranged `Read` for contiguous source. Never repeat the same command to recover truncated output.
+- Source code: use CodeGraph first when `.codegraph/` exists; otherwise use ranged `Read(offset, limit)` (initially 150–250 lines). Ranged `Read` is never cut; unranged `Read` (4–16 KB) and Bash `cat`/`sed -n`/`awk`/`head`/`rtk read` are. Without a Read tool, print at most 40 lines per call.
+- One lookup per Bash call: run independent reads or searches as parallel tool calls (`Read`/`Grep`), never chained with `;` or `&&` (their stdout adds up against the 4,096 B cap).
+- Text search: start with filenames (`rg -l PATTERN PATH` or `git grep -l`), then narrow with `rg -n --max-columns=100 -m 5 PATTERN PATH | head -n 30` (stays under 4 KB). Skip `-A/-B/-C` in Bash; open hits with ranged `Read`.
+- Anything larger (> ~30 lines or > 4 KB: logs, diffs, `-A/-B/-C` sweeps, multi-command checks): run in `context-mode` (`ctx_execute` has a 16 KB budget, or `ctx_batch`) and print only the answer.
+- On `"Cut, N B"`: the full output is already stored — call the suggested `ctx_search`, or narrow via ranged `Read` / `ctx_execute`. Never rerun the same command.
 <!-- BOUNDED_SEARCH_END -->"""
 
 instruction_files = []

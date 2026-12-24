@@ -26,15 +26,13 @@ Check tools once and include the rules in each authorized handoff.
 - When the repo root contains `.codegraph/`, use `codegraph_explore` or
   `codegraph explore` first. Map affected callers and tests before edits.
   Leave indexing to the user.
-- Keep code reading and text searches bounded: read source with `Read(offset, limit)`
-  (initially 150–250 lines) — never Bash `cat` or `rtk read` for full files (without
-  a Read tool, request only the needed line range). For text search, list matching
-  files first (`rg -l`, `git grep -l`, or native Grep `files_with_matches`), then
-  narrow by path/glob with `--max-columns=160` and capped output (`-m 5`, `head -n 50`,
-  or `head_limit`); avoid unbounded `grep -rn`. Filter large command output
-  (`rtk proxy`), logs, or diffs inside `context-mode` (`ctx_execute`) and print only
-  the answer. On `"Cut, ... B"`, use the suggested `ctx_search` or ranged `Read` —
-  never repeat the same command.
+- Follow the global `Bounded search` rule (stay under `context-mode`'s 4,096 B
+  Bash cap): source via CodeGraph or ranged `Read(offset, limit)` (never Bash
+  `cat`/`sed -n`/`head`/`rtk read`), one lookup per Bash call (parallel calls,
+  not `;`/`&&` chains), search with `rg -l` then `rg -n --max-columns=100 -m 5 | head -n 30`,
+  and route > ~30 lines / > 4 KB (logs, diffs, `-A/-B/-C` sweeps) through
+  `ctx_execute` (16 KB budget). On `"Cut, N B"`, call `ctx_search` or narrow via
+  ranged `Read` — never rerun the same command.
 - Apply `ponytail` full to plans, tests and code. Reuse existing helpers and
   keep changes focused. If a tool is missing, report it and use ordinary
   commands, direct inspection and the same quality rules. No auto-installs.
@@ -125,5 +123,5 @@ Carry approved constraints and verification evidence across handoffs.
   decisions, file paths, evidence, outstanding checks, remaining attempts and
   `MEMORY.md` deltas.
 - Subagents get a file path, not pasted content.
-- Big output: `rtk` first; cap search output (files first, `-m 5`, `head -n 50`); use context-mode (`ctx_execute`) for large logs, diffs or broad searches and print only the answer.
+- Big output: `rtk` first; keep each Bash call under 4 KB (`rg -l`, `-m 5`, `head -n 30`, one lookup per call); use `ctx_execute` (16 KB budget) for large logs, diffs or broad searches and print only the answer.
 - Report material findings, switches and blockers briefly.
