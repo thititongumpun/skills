@@ -130,7 +130,9 @@ no repo needed) and is safe to rerun:
   `rtk` hook rewrites (fixing `rtk grep -l` breakage and lossy double-filtering), tightens
   `rtk` grep limits (`25` max / `5` per file) and `ignore_dirs`, and upserts the 4 KB-calibrated
   `<!-- BOUNDED_SEARCH_START -->` rule in `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and
-  `~/.gemini/GEMINI.md`.
+  `~/.gemini/GEMINI.md`. In Claude Code the plugin's `hooks/read-range.py` (PreToolUse on
+  `Read`) also adds `offset: 1` to a `Read` with no range on a file up to 16,384 B, so
+  `context-mode` returns it whole; it reaches a session only after the plugin update below.
 - **400k auto-compact default**: resets stale `>400k` `autoCompactWindow` (or
   `CLAUDE_CODE_AUTO_COMPACT_WINDOW`) overrides in Claude Code profile `settings.json`
   files back to `"auto"` (Claude Code's 400k default).

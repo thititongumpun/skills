@@ -14,6 +14,7 @@ because the absolute paths below are re-resolved on every run).
   5. ripgrep (rg): brew on macOS or official musl tarball -> ~/.local/bin/rg on Linux.
   6. rtk config: exclude rg/grep/cat/head/tail from hook rewrites, tighten grep limits and ignore_dirs.
   7. Global agent instructions (CLAUDE.md / AGENTS.md / GEMINI.md): upsert 4 KB-calibrated Bounded search block.
+     (Claude Code also gets the plugin's hooks/read-range.py, which adds offset=1 to a Read with no range.)
   8. Claude Code profiles: reset >400k autoCompactWindow overrides back to "auto" (400k default).
 
 Codex keeps a per-hook trust hash; a newly added hook waits for the user to approve it
@@ -248,13 +249,13 @@ else:
 BOUNDED_SEARCH_BLOCK = """<!-- BOUNDED_SEARCH_START -->
 ## Bounded search
 
-A Bash result over 4,096 bytes is cut by `context-mode` (you get a fragment and pay a second call). Stay under 4 KB:
+`context-mode` cuts any Bash, Grep or MCP result over 4,096 bytes (you get a fragment and pay a second call).
 
-- Source code: use CodeGraph first when `.codegraph/` exists; otherwise use ranged `Read(offset, limit)` (initially 150–250 lines). Ranged `Read` is never cut; unranged `Read` (4–16 KB) and Bash `cat`/`sed -n`/`awk`/`head`/`rtk read` are. Without a Read tool, print at most 40 lines per call.
-- One lookup per Bash call: run independent reads or searches as parallel tool calls (`Read`/`Grep`), never chained with `;` or `&&` (their stdout adds up against the 4,096 B cap).
-- Text search: start with filenames (`rg -l PATTERN PATH` or `git grep -l`), then narrow with `rg -n --max-columns=100 -m 5 PATTERN PATH | head -n 30` (stays under 4 KB). Skip `-A/-B/-C` in Bash; open hits with ranged `Read`.
-- Anything larger (> ~30 lines or > 4 KB: logs, diffs, `-A/-B/-C` sweeps, multi-command checks): run in `context-mode` (`ctx_execute` has a 16 KB budget, or `ctx_batch`) and print only the answer.
-- On `"Cut, N B"`: the full output is already stored — call the suggested `ctx_search`, or narrow via ranged `Read` / `ctx_execute`. Never rerun the same command.
+- Read a file with `Read`, never with Bash `cat`/`sed -n`/`awk`/`head` and never by dumping it through `ctx_execute`. A `Read` with `offset` or `limit` is never cut: pass `offset: 1` to get the whole file in one call. A `Read` with neither is cut over 4,096 B and refused over 16,384 B. Use CodeGraph first when `.codegraph/` exists. Without a Read tool, print at most 40 lines per call.
+- One command per Bash call. Never chain with `;` or `&&`: the outputs add up against the cap. Run independent lookups as parallel tool calls.
+- Text search: `rg -l PATTERN PATH` first, then `rg -n --max-columns=100 -m 5 PATTERN PATH | head -n 30`. No `-A/-B/-C` in Bash; open hits with `Read`.
+- Output you cannot bound (logs, diffs, test runs): run it in `ctx_execute` and print only the answer.
+- On `"Cut, N B"`: the output is stored. Call the suggested `ctx_search`; never rerun the command.
 <!-- BOUNDED_SEARCH_END -->"""
 
 instruction_files = []

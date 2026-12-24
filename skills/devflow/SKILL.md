@@ -26,13 +26,13 @@ Check tools once and include the rules in each authorized handoff.
 - When the repo root contains `.codegraph/`, use `codegraph_explore` or
   `codegraph explore` first. Map affected callers and tests before edits.
   Leave indexing to the user.
-- Follow the global `Bounded search` rule (stay under `context-mode`'s 4,096 B
-  Bash cap): source via CodeGraph or ranged `Read(offset, limit)` (never Bash
-  `cat`/`sed -n`/`head`/`rtk read`), one lookup per Bash call (parallel calls,
-  not `;`/`&&` chains), search with `rg -l` then `rg -n --max-columns=100 -m 5 | head -n 30`,
-  and route > ~30 lines / > 4 KB (logs, diffs, `-A/-B/-C` sweeps) through
-  `ctx_execute` (16 KB budget). On `"Cut, N B"`, call `ctx_search` or narrow via
-  ranged `Read` — never rerun the same command.
+- Follow the global `Bounded search` rule (`context-mode` cuts results over
+  4,096 B): read files with `Read` (`offset: 1` for a whole file; never Bash
+  `cat`/`sed -n`/`head` or a `ctx_execute` dump), one command per Bash call (no
+  `;`/`&&` chains), search with `rg -l` then `rg -n --max-columns=100 -m 5 | head -n 30`,
+  and run output you cannot bound (logs, diffs, test runs) in `ctx_execute`,
+  printing only the answer. On `"Cut, N B"`, call the suggested `ctx_search`;
+  never rerun the command.
 - Apply `ponytail` full to plans, tests and code. Reuse existing helpers and
   keep changes focused. If a tool is missing, report it and use ordinary
   commands, direct inspection and the same quality rules. No auto-installs.
