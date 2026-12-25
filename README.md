@@ -118,6 +118,8 @@ tool).
   the state in `.claude-notes/NOTES.md`, which a `SessionStart` hook loads at
   start, resume, clear and compact. Optional: `scripts/factory.py` tries labelled
   GitHub issues in a sandbox and opens draft PRs (Linux, macOS, WSL2).
+  The idea comes from 9arm's diagrams in
+  [สรุป State of AI ในปี 2026](https://youtu.be/1WrD07nuYOY) (Thai).
 - **autopilot** — plans a task, runs it through subagents, reviews the
   result, loops fixes until clean (also routes numeric goals to `metric-loop`).
   Claude Code only.
