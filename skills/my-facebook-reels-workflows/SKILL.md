@@ -19,7 +19,7 @@ put the old JSON back. A saved file is not done; an active workflow with one
 | **n8n** (homelab, docker compose, 2.x) | `news khaosod`, `news thaipbs`, `news sanook`: read from storage → render video → upload to Facebook + YouTube | **this skill** |
 | `fb-auto-reply` | replies to Facebook comments | context only, separate repo |
 
-Version bumps belong to `n8n-upgrade`; never touch the worker or the replier.
+Version bumps belong to `upgrade-self-hosted-n8n`; never touch the worker or the replier.
 
 ## How to call it
 

@@ -1,6 +1,6 @@
 {
   "name": "skills",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "Personal Claude Code skills \u2014 self-orchestrated task execution, Kafka/Confluent admin and dev, and more.",
   "author": {
     "name": "thititongumpun"
@@ -16,29 +16,29 @@
   ],
   "skills": [
     "./skills/1minhotspot-stack",
-    "./skills/autopilot",
+    "./skills/plan-delegate-review-task",
     "./skills/confluent-kafka-admin",
     "./skills/confluent-kafka-developer",
-    "./skills/context-diet",
-    "./skills/debezium",
-    "./skills/debug-fix",
-    "./skills/devflow",
-    "./skills/explain-repo",
-    "./skills/fetch-403",
-    "./skills/long-haul",
-    "./skills/metric-loop",
+    "./skills/trim-unused-agent-tools",
+    "./skills/debezium-cdc-advisor",
+    "./skills/root-cause-bug-fix",
+    "./skills/idea-to-pull-request",
+    "./skills/explain-unfamiliar-repo",
+    "./skills/read-blocked-web-page",
+    "./skills/multi-session-goal-runner",
+    "./skills/optimize-one-metric",
     "./skills/my-facebook-reels-workflows",
-    "./skills/n8n-upgrade",
-    "./skills/peekaboo-teams",
-    "./skills/rabbitmq",
-    "./skills/repo-heal",
-    "./skills/skills-doctor",
+    "./skills/upgrade-self-hosted-n8n",
+    "./skills/send-teams-chat-on-mac",
+    "./skills/rabbitmq-build-and-operate",
+    "./skills/whole-repo-bug-sweep",
+    "./skills/check-skill-dependencies",
     "./skills/sync-skill-installs",
-    "./skills/thai",
-    "./skills/yolo"
+    "./skills/chat-in-thai",
+    "./skills/unattended-overnight-run"
   ],
   "commands": [
-    "./commands/skills-doctor.md"
+    "./commands/check-skill-dependencies.md"
   ],
   "hooks": "./hooks/hooks.json"
 }

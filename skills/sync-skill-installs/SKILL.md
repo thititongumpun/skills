@@ -1,6 +1,6 @@
 ---
 name: sync-skill-installs
-description: Install missing skill packs and sync installed skills across Codex, Claude Code, Gemini, Antigravity, and other configured agents. Also repair context-mode and CodeGraph. Use for syncing skills, setting up another machine, or after editing skills in this repo.
+description: Install missing skill packs and sync installed skills across Codex, Claude Code, Gemini, Antigravity, and other configured agents. Also repair context-mode and CodeGraph, and report what each machine never uses. Use for syncing skills, setting up another machine, or after editing skills in this repo.
 ---
 
 # Sync skill installs
@@ -18,9 +18,11 @@ from anywhere — inside a project, dedupe also cleans that project's `.claude/s
 ```bash
 D="<this skill dir>"
 sh "$D/scripts/update_packs.sh"            # step 0: update installed packs and add missing maintained packs
+python3 "$D/scripts/retire_renamed_skills.py"  # step 2b: move copies with an old name away
 sh "$D/scripts/propagate_skills.sh"        # step 3: share global skills with configured agents
 python3 "$D/scripts/dedupe_claude_skills.py"   # step 5
 python3 "$D/scripts/setup_agent_tools.py"      # step 7: context-mode + CodeGraph
+sh "$D/scripts/usage_report.sh"            # step 8: what this machine never uses
 ```
 
 Skip only steps 1, 2, 4, 6 and the plugin release — they need `skills/`. Then restart
@@ -43,6 +45,9 @@ for s in skills/*/; do n=$(basename "$s"); rsync -a --delete --delete-excluded \
   --exclude='__pycache__' "$s" ~/.agents/skills/"$n"/; done
 for d in .agents/skills/*/; do n=$(basename "$d"); [ -d "skills/$n" ] && rsync -a --delete --delete-excluded \
   --exclude='__pycache__' "skills/$n/" "$d"; done
+
+# 2b. renamed skills: move the old-named copies to a backup folder
+python3 skills/sync-skill-installs/scripts/retire_renamed_skills.py
 
 # 3. global -> configured agents and T3 Antigravity providers
 sh skills/sync-skill-installs/scripts/propagate_skills.sh
@@ -69,14 +74,32 @@ for s in skills/*/; do n=$(basename "$s"); for dst in ~/.agents/skills/"$n" .age
 
 # 7. agent tools: context-mode + CodeGraph for every agent (idempotent; also the repair)
 python3 skills/sync-skill-installs/scripts/setup_agent_tools.py
+
+# 8. what this machine never uses, one report per Claude profile (changes nothing)
+sh skills/sync-skill-installs/scripts/usage_report.sh
 ```
 
 Then report which skills changed. `.agents/` and `skills-lock.json` are
 gitignored, so nothing here belongs in a commit.
 
+## Trim what this machine does not use
+
+A sync adds packs, so end with the opposite question. Usage differs per machine and per
+Claude profile, and the settings that turn a skill off do not travel between them, so
+answer it on each one:
+
+1. Step 8 writes one report per Claude profile on this machine.
+2. Follow `trim-unused-agent-tools` from its "ask" step with that profile's report. The
+   user picks the IDs; a sync alone never turns anything off.
+3. Apply the picks to that profile only (`CLAUDE_CONFIG_DIR` set to it), then name the
+   other machines where this has not been done.
+
+Little history on a new machine makes everything look unused. Say how many days of
+transcripts the counts cover. The scan reads Claude Code only, not Codex or Gemini.
+
 ## Fresh machine bootstrap
 
-From a checkout or the installed skill directory, run the four machine-level
+From a checkout or the installed skill directory, run the machine-level
 commands above. If this skill is missing, install it first with
 `npx -y skills@latest add thititongumpun/skills -g -s sync-skill-installs -a codex -y`.
 `update_packs.sh` updates installed global skills from every tracked source.
@@ -118,8 +141,8 @@ no repo needed) and is safe to rerun:
 - **CodeGraph**: official `install.sh` if missing, then `codegraph install -y --target auto`.
 - **Auto-index**: copies `scripts/codegraph-autoinit.sh` to `~/.local/bin/codegraph-autoinit`
   and registers it as a `startup` SessionStart hook in Claude Code and Codex. It runs
-  `codegraph init` in the background for a git repo with no `.codegraph/` (never `$HOME`,
-  `/`, `/mnt/*`); the `codegraph_*` tools appear from the next session.
+  `codegraph init` in the background for a large git repo (500 or more tracked files;
+  `CODEGRAPH_MIN_FILES` changes that) with no `.codegraph/` (never `$HOME`, `/`, `/mnt/*`); the `codegraph_*` tools appear from the next session.
 - **Antigravity** (no installer in either tool): adds context-mode to
   `~/.gemini/antigravity/mcp_config.json`, both servers to each T3 Code Antigravity provider
   home, and on WSL adds both servers to the Windows-side
@@ -177,7 +200,8 @@ Tell the user to restart Claude Code — the plugin loads at startup.
 - **A rename is two renames.** `skills/old` → `skills/new` leaves
   `~/.agents/skills/old`, `.agents/skills/old`, and the
   plugin's old copy until the next plugin release. Remove the old directory
-  in every install, then bump and update the plugin.
+  in every install, then bump and update the plugin. Add the pair to `RENAMED` in
+  `scripts/retire_renamed_skills.py` so the other machines clean up on their next sync.
 - **The skill registry is read at session start.** A renamed or new skill does
   not appear in this session — say so, and tell the user to `/clear` or
   restart.

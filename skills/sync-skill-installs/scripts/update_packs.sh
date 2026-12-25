@@ -36,7 +36,7 @@ ensure_pack() {
 pack_is_tracked() {
   grep -Eq "\"source\"[[:space:]]*:[[:space:]]*\"$1\"" "$HOME/.agents/.skill-lock.json" 2>/dev/null
 }
-ensure_pack thititongumpun/skills repo-heal || result=1
+ensure_pack thititongumpun/skills whole-repo-bug-sweep || result=1
 ensure_pack obra/superpowers using-superpowers || result=1
 ensure_pack mattpocock/skills setup-matt-pocock-skills || result=1
 ensure_pack DietrichGebert/ponytail ponytail || result=1

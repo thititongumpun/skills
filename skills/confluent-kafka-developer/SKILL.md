@@ -86,7 +86,7 @@ relationships explicitly when they're the point of the diagram.
 tasks (e.g., "define Avro schema + compatibility mode", "configure
 idempotent producer", "write Streams topology + tests", "add DLQ handling
 for poison messages"). For a large multi-task build the user wants driven
-end to end, hand off to the `autopilot` skill (Claude Code only —
+end to end, hand off to the `plan-delegate-review-task` skill (Claude Code only —
 elsewhere, just present the task list).
 
 **Implement**: write the code or config, don't stop at a plan. Retrieval

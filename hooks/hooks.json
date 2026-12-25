@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/skills-doctor/scripts/doctor.sh\" --skills",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/check-skill-dependencies/scripts/doctor.sh\" --skills",
             "timeout": 10
           }
         ]
