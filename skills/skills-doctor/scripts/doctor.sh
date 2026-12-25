@@ -5,7 +5,10 @@
 #             when all present, exit 2 with the install lines when not (hook mode)
 set -uo pipefail
 
-PLUGINS="$HOME/.claude/plugins/installed_plugins.json"
+# CLAUDE_CONFIG_DIR moves both: the profile folder and the .claude.json state file.
+CLAUDE_HOME="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+CLAUDE_STATE="${CLAUDE_CONFIG_DIR:-$HOME}/.claude.json"
+PLUGINS="$CLAUDE_HOME/plugins/installed_plugins.json"
 
 case "$(uname -s)" in
   Darwin) OS=mac ;;
@@ -45,11 +48,11 @@ have() {
                  python3 -c 'import playwright' 2>/dev/null ;;
     superpowers) grep -qs '"superpowers@' "$PLUGINS" ;;
     archify|ppt-master)
-                 [ -f "$HOME/.claude/skills/$1/SKILL.md" ] ||
+                 [ -f "$CLAUDE_HOME/skills/$1/SKILL.md" ] ||
                  [ -f "$HOME/.agents/skills/$1/SKILL.md" ] ;;
     codegraph)   command -v codegraph >/dev/null 2>&1 ||
-                 grep -qs 'codegraph' "$HOME/.claude.json" .mcp.json 2>/dev/null ;;
-    context7)    grep -qs 'context7' "$PLUGINS" "$HOME/.claude.json" .mcp.json 2>/dev/null ;;
+                 grep -qs 'codegraph' "$CLAUDE_STATE" .mcp.json 2>/dev/null ;;
+    context7)    grep -qs 'context7' "$PLUGINS" "$CLAUDE_STATE" .mcp.json 2>/dev/null ;;
     *)           command -v "$1" >/dev/null 2>&1 ;;
   esac
 }

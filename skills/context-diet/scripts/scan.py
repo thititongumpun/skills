@@ -15,9 +15,9 @@ from pathlib import Path
 
 HOME = Path.home()
 CLAUDE = Path(os.environ.get("CLAUDE_CONFIG_DIR") or HOME / ".claude").expanduser()
-STATE = HOME / ".claude.json"
+STATE = Path(os.environ.get("CLAUDE_CONFIG_DIR") or HOME).expanduser() / ".claude.json"
 PROTECTED = {"claude-mem", "context-mode", "skills@thititongumpun", "codegraph", "context-diet"}
-CALL = re.compile(r'"name":"(?:Skill|Agent|Task)","input":\{"[a-z_]+":"([^"]+)"')
+CALL = re.compile(r'"name":"(?:Skill|Agent|Task)","input":(?=\{)')
 SLASH = re.compile(r"<command-name>/?([A-Za-z0-9:_-]+)")
 MCP = re.compile(r'"name":"mcp__([A-Za-z0-9_-]+?)__')
 
@@ -42,10 +42,22 @@ def child_dirs(path):
     return sorted(path.iterdir()) if path.is_dir() else []
 
 
+def called_names(transcript):
+    """Skill and subagent names, wherever they sit among the call's inputs."""
+    decoder = json.JSONDecoder()
+    for match in CALL.finditer(transcript):
+        try:
+            args, _ = decoder.raw_decode(transcript, match.end())
+        except ValueError:
+            continue
+        name = args.get("skill") or args.get("subagent_type")
+        if isinstance(name, str):
+            yield name
+
+
 def usage_history(days):
     hits = defaultdict(lambda: (0, 0))
     cutoff = time.time() - days * 86400
-    patterns = (("call:", CALL), ("call:", SLASH), ("mcp:", MCP))
     for path in (CLAUDE / "projects").rglob("*.jsonl"):
         try:
             modified = path.stat().st_mtime
@@ -54,11 +66,12 @@ def usage_history(days):
             transcript = path.read_text(errors="replace")
         except OSError:
             continue
-        for prefix, pattern in patterns:
-            for match in pattern.finditer(transcript):
-                key = prefix + match[1]
-                count, last = hits[key]
-                hits[key] = count + 1, max(last, modified)
+        keys = ["call:" + name for name in called_names(transcript)]
+        keys += ["call:" + name for name in SLASH.findall(transcript)]
+        keys += ["mcp:" + name for name in MCP.findall(transcript)]
+        for key in keys:
+            count, last = hits[key]
+            hits[key] = count + 1, max(last, modified)
     return hits
 
 
