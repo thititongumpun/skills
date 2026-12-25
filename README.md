@@ -113,6 +113,11 @@ tool).
   an isolated branch, commit only verified gains beyond noise, revert misses,
   record Worked/Didn't work in `MEMORY.md` for human pruning, and compact at
   `min(400k, model limit)`.
+- **long-haul** — one goal across many sessions: lock goal, measure and stop,
+  hand tasks to fresh workers (two at a time), ask a read-only advisor, and keep
+  the state in `.claude-notes/NOTES.md`, which a `SessionStart` hook loads at
+  start, resume, clear and compact. Optional: `scripts/factory.py` tries labelled
+  GitHub issues in a sandbox and opens draft PRs (Linux, macOS, WSL2).
 - **autopilot** — plans a task, runs it through subagents, reviews the
   result, loops fixes until clean (also routes numeric goals to `metric-loop`).
   Claude Code only.

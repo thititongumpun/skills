@@ -41,10 +41,11 @@ what is genuinely missing:
 3. Run the measurement command clean. If the metric is timing- or
    variance-sensitive, run it 3 times and record median and spread as the
    **noise floor**.
-4. Read repo-root `MEMORY.md` (if present); verify entries against current code
+4. If `.claude-notes/NOTES.md` covers this run, resume from it with its remaining
+   budget. Read repo-root `MEMORY.md` (if present); verify entries against current code
    and flag stale or wrong ones. Record the contract, baseline, and noise floor
-   in the run trail (`.claude/autopilot-tasks.md` under `autopilot`/`yolo`, or
-   `.scratch/metric-loop.md`).
+   in the run trail (`.claude/autopilot-tasks.md` under `autopilot`/`yolo`, else
+   `.claude-notes/NOTES.md`, with a `.gitignore` of `*` beside it).
 
 ## 3. Iterate: try, measure, keep or revert
 
@@ -52,19 +53,21 @@ Repeat until a stop condition fires:
 
 1. **Read `MEMORY.md`**: check `Worked` and `Didn't work` so failed ideas are
    never retried.
-2. **One hypothesis**: pick one focused, reversible change expected to move the
-   metric. Apply `ponytail` / `Build lazy` — smallest diff, no speculative
+2. **Profile**: measure where the metric is spent (profiler, bundle report,
+   per-test times, failing eval cases) at the start and again after every kept
+   change. Record the largest contributor.
+3. **One hypothesis**: pick one focused, reversible change to that contributor. Apply `ponytail` / `Build lazy` — smallest diff, no speculative
    rewrites, no new dependencies unless justified by the metric.
-3. **Isolated trial**: if subagents are available, run the single hypothesis in
+4. **Isolated trial**: if subagents are available, run the single hypothesis in
    a fresh subagent (isolated context) with `rtk`, bounded search, and
    untrusted-content/secrets rules included in the brief. Without subagents,
    apply the edit directly in the current session.
-4. **Guardrails first**: run the correctness command(s). Any failure reverts
+5. **Guardrails first**: run the correctness command(s). Any failure reverts
    immediately — never measure a broken build.
-5. **Measure identically**: run the exact same measurement command (and same
+6. **Measure identically**: run the exact same measurement command (and same
    repeat count for noisy metrics). Preserve raw command output (`rtk proxy`
    when parsing numbers).
-6. **Keep or revert**:
+7. **Keep or revert**:
    - **Keep** only when guardrails pass AND the metric strictly beats
      best-so-far beyond the noise floor: commit only the iteration's touched
      files with `<metric>: <before> -> <after>` in the commit message, update
@@ -75,7 +78,7 @@ Repeat until a stop condition fires:
      remove untracked files created by that trial — never `git reset --hard`
      over unrelated work. Increment consecutive misses and append a dated
      one-liner under `Didn't work` in `MEMORY.md` (idea, measured value, why).
-7. **Checkpoint & compact**: append one row to the run trail. Compact
+8. **Checkpoint & compact**: append one row to the run trail. Compact
    orchestrator context at or before **`min(400k, model limit)`** (400k on 1M
    models; before the native auto-compact ceiling on 200k models), retaining
    only branch, contract, baseline, best score, remaining budget, and
@@ -105,4 +108,5 @@ running unattended):
 - **Next actions (user)**:
   - `You: review commits on <branch> and merge or discard — nothing was pushed.`
   - `You: review and prune new Worked / Didn't work entries in MEMORY.md so wrong AI memories don't stick.`
+- **Notes**: once nothing is left to resume, delete this run's part of `.claude-notes/NOTES.md`.
 - Final count line: `<N> iterations, <K> kept, <R> reverted, <baseline> -> <best>`.

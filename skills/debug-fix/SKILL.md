@@ -62,7 +62,8 @@ without starting another workflow, shipping, or resetting the attempt count.
 
 Start with `systematic-debugging`. If repo-root `MEMORY.md` exists, read it
 for prior attempts and known dead ends (verify against current code and flag
-stale entries). Capture the smallest failing input, expected
+stale entries). If `.claude-notes/NOTES.md` covers this bug, resume from it with
+its attempt count. Capture the smallest failing input, expected
 behavior, actual outcome and environment. Check the original error, recent
 changes and a working comparison. Follow the failing value across boundaries
 to the first point where it differs from the expected value.
@@ -70,7 +71,8 @@ to the first point where it differs from the expected value.
 State a hypothesis and a result that would rule it out. Run the smallest safe
 check that distinguishes it from the next plausible cause. For intermittent
 failures or slowdowns, use `diagnosing-bugs` if available to design a repeatable
-experiment. Record the baseline, inputs and run count. Avoid replaying live
+experiment. For a slowdown, profile first and work on the largest cost.
+Record the baseline, inputs and run count. Avoid replaying live
 writes. If reproduction is blocked, use logs or an isolated fixture and label
 what remains uncertain. Ask for the smallest missing observation if necessary.
 
@@ -102,7 +104,8 @@ errors and model limits do not count. Never stack speculative patches.
   including staged changes. Never reset or restore whole files. If ownership
   is unclear, stop before reverting and explain the overlap.
 - Allow a second attempt only when new evidence changes the hypothesis.
-  Re-trace first and escalate to Strongest if possible, even if that means
+  Re-trace first, ask the advisor (see the routing guide) what the evidence
+  rules out, and escalate to Strongest if possible, even if that means
   staying at Strongest. With no new evidence, stop patching and identify
   the smallest missing observation. After two failed repairs stop regardless
   of model or phase. Report remaining uncertainty and any plan defect.
@@ -122,7 +125,10 @@ bullets (what was tried + evidence, no secrets) to repo-root `MEMORY.md` and
 list added or flagged lines in the report so the human can prune wrong entries.
 If diagnosis uncovers a bottleneck and the user wants open-ended numeric
 optimization instead of a targeted fix, hand off to `metric-loop`.
-Checkpoint only at interruption or handoff, using the routing guide.
+Checkpoint after a failed repair, at interruption or at handoff: put the routing guide's
+handoff list in `.claude-notes/NOTES.md` (with a `.gitignore` of `*` beside it)
+and delete it once the bug is closed. If the file already holds other work, such
+as devflow's or long-haul's, add your lines and later remove only those.
 
 Example: if a saved setting disappears after restart, compare the submitted
 value, persisted value and reloaded value. If the store contains `false` but
