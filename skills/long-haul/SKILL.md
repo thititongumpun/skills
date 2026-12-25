@@ -85,6 +85,11 @@ For a number, follow `metric-loop`. For anything else use the same circle:
 
 ## 6. Report
 
+When the measure reaches the target, check the result once more from the side of
+the person who uses it: download it, install it or open the page. A tag, a merge
+or a green CI run can come before the thing itself. Until it is there, report
+what is still on its way.
+
 Start value to end value, what was kept, what was reverted and why, which stop
 condition ended it, and what only the user can do. When the goal is finished,
 move lasting facts to `MEMORY.md` and delete `NOTES.md`, because it would load
