@@ -70,7 +70,8 @@ to the first point where it differs from the expected value.
 State a hypothesis and a result that would rule it out. Run the smallest safe
 check that distinguishes it from the next plausible cause. For intermittent
 failures or slowdowns, use `diagnosing-bugs` if available to design a repeatable
-experiment. Record the baseline, inputs and run count. Avoid replaying live
+experiment. For a slowdown, profile first and work on the largest cost.
+Record the baseline, inputs and run count. Avoid replaying live
 writes. If reproduction is blocked, use logs or an isolated fixture and label
 what remains uncertain. Ask for the smallest missing observation if necessary.
 
@@ -102,7 +103,8 @@ errors and model limits do not count. Never stack speculative patches.
   including staged changes. Never reset or restore whole files. If ownership
   is unclear, stop before reverting and explain the overlap.
 - Allow a second attempt only when new evidence changes the hypothesis.
-  Re-trace first and escalate to Strongest if possible, even if that means
+  Re-trace first, ask the advisor (see the routing guide) what the evidence
+  rules out, and escalate to Strongest if possible, even if that means
   staying at Strongest. With no new evidence, stop patching and identify
   the smallest missing observation. After two failed repairs stop regardless
   of model or phase. Report remaining uncertainty and any plan defect.
@@ -122,7 +124,9 @@ bullets (what was tried + evidence, no secrets) to repo-root `MEMORY.md` and
 list added or flagged lines in the report so the human can prune wrong entries.
 If diagnosis uncovers a bottleneck and the user wants open-ended numeric
 optimization instead of a targeted fix, hand off to `metric-loop`.
-Checkpoint only at interruption or handoff, using the routing guide.
+Checkpoint only at interruption, compaction or handoff: put the routing guide's
+handoff list in `.claude-notes/NOTES.md` (with a `.gitignore` of `*` beside it)
+and delete it once the bug is closed. Under devflow add to its notes instead.
 
 Example: if a saved setting disappears after restart, compare the submitted
 value, persisted value and reloaded value. If the store contains `false` but

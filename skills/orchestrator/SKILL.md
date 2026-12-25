@@ -1,0 +1,106 @@
+---
+name: orchestrator
+description: Run one goal across many steps or sessions from a main session that splits work, decides and sums up, with fresh-context workers, a read-only advisor and notes that survive compact and resume. Use for "orchestrator", "ทำต่อจากเมื่อวาน", "ทำไปเรื่อย ๆ จนถึงเป้า", work too long for one session, or setting up headless bug fixing ("โรงงาน", "factory").
+---
+
+# Orchestrator
+
+You are the main session: you split the work, decide and sum up. Workers do the
+work, an advisor questions it, notes remember it.
+
+A short task needs none of this: do it directly. One feature from idea to PR is
+`devflow`, one bug is `debug-fix`, a hands-off task list is `autopilot`. Use
+those skills inside this frame when a step matches.
+
+## 1. Lock the goal
+
+Write three lines before any work, and get the user's yes when you had to guess
+one of them:
+
+- **Goal**: what is different when this is done.
+- **Measure**: the command or observation that shows it, and today's value.
+- **Stop**: the target reached, plus a limit (rounds, misses in a row, time or
+  cost) that ends the work without it.
+
+Done when someone else could run the measure and tell whether to stop.
+
+## 2. Open the notes
+
+Create `.claude-notes/NOTES.md`, and `.claude-notes/.gitignore` containing `*`
+so the notes stay on this machine. If the file exists, continue from it after
+checking its claims against the current code.
+
+```markdown
+# <goal>
+Measure: <command> · start <value> · now <value>
+Stop: <target> or <limit> · used <n>
+Next: <the one next step>
+
+## Decisions
+- <date> <choice>: <why> (user | me)
+## Results
+- <date> <change>: <before> -> <after>, kept | reverted
+## Open
+- <question or blocker, and who can settle it>
+```
+
+Keep it under 8,000 characters with the current state on top: rewrite the head,
+shorten old results. Update it after every step that changes a line, and before
+compacting at `min(400k, model limit)`. Leave secrets out.
+
+This plugin's `SessionStart` hook loads the file at start, resume, clear and
+compact. On an agent without that hook, read it first.
+
+`NOTES.md` is the state of this goal. What stays true after it goes to
+repo-root `MEMORY.md` as dated `Worked` / `Didn't work` lines.
+
+## 3. Hand out the work
+
+- One worker per task, with fresh context: the goal, file paths, what it may
+  change, the check that proves it, and what is already ruled out.
+- Two workers at a time is the normal ceiling, and only on separate files. More
+  costs you more in checking than it returns.
+- Rerun the proving check yourself. A worker's "done" is a claim.
+
+## 4. Ask the advisor
+
+Start one read-only subagent (no edit tools; `Explore` or `Plan` in Claude
+Code) when a choice is costly to undo, when two attempts failed, or when the
+measure stopped moving. Give it the paths of the notes and the code and the
+question. Keep your own answer out, so it does not just agree. It returns a
+recommendation with evidence. You decide and write the decision down.
+
+## 5. Improve in a loop
+
+For a number, follow `metric-loop`. For anything else use the same circle:
+
+1. **Profile**: find where the most time, failures or complaints come from.
+2. **Fix** the largest one, as one change.
+3. **Measure** the same way as at the start.
+4. **Keep** it if it is better beyond noise, else **revert** it.
+5. **Record** one line under Results.
+6. **Stop?** Compare with the Stop line. Not yet: profile again, because the
+   largest cause has moved.
+
+## 6. Report
+
+Start value to end value, what was kept, what was reverted and why, which stop
+condition ended it, and what only the user can do.
+
+## Limits that hold
+
+A `deny` rule for Bash matches the text of a command, so `sh -c` or a full path
+walks past it. To really prevent something use the sandbox or a `PreToolUse`
+hook, or leave the tool out of that worker's set. Pushing, publishing and
+deleting need the user's word, and notes from an earlier session are not that.
+
+## Keep it plain
+
+Markdown notes are enough without a graph or a database. Read code directly
+instead of building a server around it. Add a skill or a workflow only after
+the same trouble came up twice.
+
+## Optional: a headless factory
+
+When small labelled bugs keep arriving and the repo has a check you trust, read
+[references/factory.md](references/factory.md). Skip it otherwise.

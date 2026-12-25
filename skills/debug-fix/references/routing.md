@@ -41,6 +41,14 @@ a switch or independent review that did not happen.
    time and smallest decision needed. Stop without a retry loop. A skill can
    direct a running orchestrator, but cannot revive a rate-limited host session.
 
+## Advisor
+
+A second opinion that reads and never edits: one fresh subagent with read-only
+tools, at the Strongest role. Give it paths (design doc, `.claude-notes/NOTES.md`,
+code, failing output) and the question, and keep your own answer out. It returns
+a recommendation with evidence; the main session decides and records why. It
+consumes no repair attempt. Without subagents, skip it and say so.
+
 ## Handoff and evidence
 
 Pass scope, approved decisions, file paths and ownership, initial working
