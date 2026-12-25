@@ -116,6 +116,16 @@ class UsageReport(Base):
         reports = sorted(p.name for p in (self.home / ".cache/skill-usage").iterdir())
         self.assertEqual(reports, ["claude-api.json", "claude-api.md", "claude.json", "claude.md"])
 
+    def test_a_tool_schema_is_not_a_call(self):
+        folder = self.home / ".claude/projects/p"
+        folder.mkdir(parents=True)
+        (folder / "s.jsonl").write_text(
+            '{"name":"mcp__a__x","description":"schema"}\n{"type":"tool_use","name":"mcp__b__y","input":{}}\n')
+        (self.home / ".claude.json").write_text(json.dumps({"mcpServers": {"a": {"command": "a"}, "b": {"command": "b"}}}))
+        subprocess.run(["sh", SCRIPTS / "usage_report.sh"], env=self.env, check=True, capture_output=True)
+        rows = json.loads((self.home / ".cache/skill-usage/claude.json").read_text())["mcp"]
+        self.assertEqual({r["name"]: r["calls"] for r in rows}, {"a": 0, "b": 1})
+
 
 if __name__ == "__main__":
     unittest.main()
