@@ -128,7 +128,7 @@ optimization instead of a targeted fix, hand off to `metric-loop`.
 Checkpoint after a failed repair, at interruption or at handoff: put the routing guide's
 handoff list in `.claude-notes/NOTES.md` (with a `.gitignore` of `*` beside it)
 and delete it once the bug is closed. If the file already holds other work, such
-as devflow's or orchestrator's, add your lines and later remove only those.
+as devflow's or long-haul's, add your lines and later remove only those.
 
 Example: if a saved setting disappears after restart, compare the submitted
 value, persisted value and reloaded value. If the store contains `false` but

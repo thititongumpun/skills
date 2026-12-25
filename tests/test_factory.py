@@ -11,7 +11,7 @@ import time
 import unittest
 from pathlib import Path
 
-FACTORY = Path(__file__).resolve().parent.parent / "skills" / "orchestrator" / "scripts" / "factory.py"
+FACTORY = Path(__file__).resolve().parent.parent / "skills" / "long-haul" / "scripts" / "factory.py"
 CHECK = "test $(cat value.txt) = good || test ! -e strict"
 
 

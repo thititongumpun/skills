@@ -18,7 +18,7 @@ unclear. Route a standalone bug directly to `debug-fix` and stop at its
 requested outcome. Route an open-ended numeric optimization goal (latency,
 test runtime, bundle size, eval score, throughput) to `metric-loop` (or `yolo`
 when unattended overnight). Route a goal that spans several features
-to `orchestrator`. A detailed feature request is not plan approval.
+to `long-haul`. A detailed feature request is not plan approval.
 
 Before phase 1 or 2, write down the goal, the check that shows it and the point
 where work stops. They become the acceptance criteria.
@@ -82,7 +82,7 @@ decisions, remaining attempts and next check in `.claude-notes/NOTES.md` of the
 main checkout, also when you work in a worktree (with a `.gitignore` of `*`
 beside it). The plugin's `SessionStart` hook loads it back; elsewhere read it
 first. Resume there. When the feature closes delete it, unless it holds an
-`orchestrator` goal or other work: then remove only your own lines.
+`long-haul` goal or other work: then remove only your own lines.
 
 Ask the advisor (see the routing guide) before approving a design or plan that
 is costly to undo, and when review fixes return to phase 3 a second time.

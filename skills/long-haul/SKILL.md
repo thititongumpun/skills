@@ -1,9 +1,9 @@
 ---
-name: orchestrator
-description: Run one goal across many steps or sessions from a main session that splits work, decides and sums up, with fresh-context workers, a read-only advisor and notes that survive compact and resume. Use for "orchestrator", "ทำต่อจากเมื่อวาน", "ทำไปเรื่อย ๆ จนถึงเป้า", work too long for one session, or setting up headless bug fixing ("โรงงาน", "factory").
+name: long-haul
+description: Run one goal across many steps or sessions from a main session that splits work, decides and sums up, with fresh-context workers, a read-only advisor and notes that survive compact and resume. Use for "long haul", "งานยาว", "ทำต่อจากเมื่อวาน", "ทำไปเรื่อย ๆ จนถึงเป้า", work too long for one session, or setting up headless bug fixing ("โรงงาน", "factory").
 ---
 
-# Orchestrator
+# Long haul
 
 You are the main session: you split the work, decide and sum up. Workers do the
 work, an advisor questions it, notes remember it.
