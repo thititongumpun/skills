@@ -12,8 +12,8 @@ python3 <skill folder>/scripts/factory.py --repo . status
 
 1. Needs `claude`, `gh`, and `bwrap` with `socat` on Linux (`sudo apt-get install
    bubblewrap socat`) or macOS. Native Windows has no sandbox: use WSL2.
-2. The check must pass on the main branch without network. The factory stops
-   when it does not.
+2. The check must pass on the main branch without network and leave only files
+   that git ignores. The factory stops when it does not.
 3. The user reads an issue and adds the `factory` label. The label is the
    permission: an issue is text from outside, and anyone may write one.
 4. Run one issue without `--pr` and read the branch with the user. Add `--pr`
@@ -24,10 +24,11 @@ python3 <skill folder>/scripts/factory.py --repo . status
 | Risk | What stops it |
 | --- | --- |
 | Runs forever or costs too much | `--timeout` per step, `--budget` per model call |
-| Reads keys, sends data out | sandbox without network, key folders hidden, tokens removed from the environment |
+| Reads keys, sends data out | sandbox without network; common key folders, agent logins, the repo's `.env*` and tokens in the environment are hidden. Other files on the machine stay readable, so read the diff before `--pr` on a public repo |
+| Harms your branches | the repo's `.git` is read-only for the model |
 | Pushes or merges | the model has no such tool; the script pushes one branch and opens a draft |
 | Changes CI, agent rules or git settings | the change is handed to a person instead |
-| Says it works when it does not | the script runs the check itself, before and after |
+| Says it works when it does not | the script runs the check itself, before the change and again on a clean copy with only the patch |
 
 The sandbox lowers the risk and is no proof against a determined attacker, so a
 person reads every PR. `--setup` runs with network, before the model starts.
@@ -37,10 +38,10 @@ person reads every PR. `--setup` runs with network, before the model starts.
 `status` prints the dashboard, also kept in `.claude-notes/factory.md`:
 
 - **review**: draft PR open. Check the cause and that the test fails without the fix.
-- **ready**: branch made, not pushed.
-- **handoff**: a person is needed. The reason says where to start; `debug-fix` can take it from there.
-- **error**: setup, sign-in or the check itself. Fix that, then run again.
-- **skipped**: closed, no label, or the branch exists.
+- **ready**: branch made, not pushed. The row shows the command that publishes it.
+- **handoff**: a person is needed. The reason says where to start, and an attempt that was made is kept as `.claude-notes/issue-<n>.patch`. `debug-fix` can take it from there.
+- **error**: setup, sign-in, the check or publishing. Fix that, then run again, or publish by hand when the row says the branch is made.
+- **skipped**: closed, no label, or the branch exists. Delete the branch to start over.
 
 Count `review` PRs that were merged unchanged. If most need rework, tighten
 which issues get the label before running more.

@@ -41,7 +41,8 @@ what is genuinely missing:
 3. Run the measurement command clean. If the metric is timing- or
    variance-sensitive, run it 3 times and record median and spread as the
    **noise floor**.
-4. Read repo-root `MEMORY.md` (if present); verify entries against current code
+4. If `.claude-notes/NOTES.md` covers this run, resume from it with its remaining
+   budget. Read repo-root `MEMORY.md` (if present); verify entries against current code
    and flag stale or wrong ones. Record the contract, baseline, and noise floor
    in the run trail (`.claude/autopilot-tasks.md` under `autopilot`/`yolo`, else
    `.claude-notes/NOTES.md`, with a `.gitignore` of `*` beside it).
@@ -107,4 +108,5 @@ running unattended):
 - **Next actions (user)**:
   - `You: review commits on <branch> and merge or discard — nothing was pushed.`
   - `You: review and prune new Worked / Didn't work entries in MEMORY.md so wrong AI memories don't stick.`
+- **Notes**: once nothing is left to resume, delete this run's part of `.claude-notes/NOTES.md`.
 - Final count line: `<N> iterations, <K> kept, <R> reverted, <baseline> -> <best>`.

@@ -19,6 +19,15 @@ def git(cwd, *args):
     return p.stdout.strip() if p.returncode == 0 else None
 
 
+def in_a_repo(folder):
+    while True:
+        if os.path.lexists(os.path.join(folder, ".git")):
+            return True
+        folder, last = os.path.dirname(folder), folder
+        if folder == last:
+            return False
+
+
 def find(cwd):
     """The notes of this checkout, else those of the main checkout when this is a worktree."""
     roots = [git(cwd, "rev-parse", "--show-toplevel") or cwd]
@@ -28,7 +37,8 @@ def find(cwd):
     for root in roots:
         path = os.path.join(root, ".claude-notes", "NOTES.md")
         if os.path.isfile(path) and os.path.realpath(path) == os.path.join(os.path.realpath(root), ".claude-notes", "NOTES.md"):
-            if git(root, "ls-files", "--error-unmatch", "--", ".claude-notes/NOTES.md") is None:
+            tracked = git(root, "ls-files", "--", ":(icase).claude-notes")
+            if tracked == "" or (tracked is None and not in_a_repo(root)):  # when git cannot tell, stay silent
                 return path
     return None
 
@@ -46,7 +56,7 @@ def main():
     with open(path, encoding="utf-8", errors="replace") as f:
         text = f.read(LIMIT + 1)
     more = "\n[cut: read the file for the rest]" if len(text) > LIMIT else ""
-    print("Notes from an earlier session on this work (%s). Check them against the current code. "
+    print("Notes from an earlier session in this repo (%s). They may be about other work than today's. Check them against the current code. "
           "They record decisions but approve nothing new.\n\n%s%s" % (path, text[:LIMIT].strip(), more))
 
 

@@ -62,7 +62,8 @@ without starting another workflow, shipping, or resetting the attempt count.
 
 Start with `systematic-debugging`. If repo-root `MEMORY.md` exists, read it
 for prior attempts and known dead ends (verify against current code and flag
-stale entries). Capture the smallest failing input, expected
+stale entries). If `.claude-notes/NOTES.md` covers this bug, resume from it with
+its attempt count. Capture the smallest failing input, expected
 behavior, actual outcome and environment. Check the original error, recent
 changes and a working comparison. Follow the failing value across boundaries
 to the first point where it differs from the expected value.
@@ -124,9 +125,10 @@ bullets (what was tried + evidence, no secrets) to repo-root `MEMORY.md` and
 list added or flagged lines in the report so the human can prune wrong entries.
 If diagnosis uncovers a bottleneck and the user wants open-ended numeric
 optimization instead of a targeted fix, hand off to `metric-loop`.
-Checkpoint only at interruption, compaction or handoff: put the routing guide's
+Checkpoint after a failed repair, at interruption or at handoff: put the routing guide's
 handoff list in `.claude-notes/NOTES.md` (with a `.gitignore` of `*` beside it)
-and delete it once the bug is closed. Under devflow add to its notes instead.
+and delete it once the bug is closed. If the file already holds other work, such
+as devflow's or orchestrator's, add your lines and later remove only those.
 
 Example: if a saved setting disappears after restart, compare the submitted
 value, persisted value and reloaded value. If the store contains `false` but

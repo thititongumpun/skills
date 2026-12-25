@@ -2,10 +2,12 @@
 import json
 import os
 import shutil
+import signal
 import socket
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -134,9 +136,67 @@ class Factory(unittest.TestCase):
         self.addCleanup(server.close)
         dial = "%s -c 'import socket; socket.create_connection((\"127.0.0.1\", %d), 2)'" % (sys.executable, server.getsockname()[1])
         subprocess.run(["/bin/sh", "-c", dial], check=True)  # it does answer outside the sandbox
-        out = self.factory(check="! grep -q canary ~/.ssh/id && ! touch '%s/out' && test -z \"$GH_TOKEN\" && ! %s && touch inside" % (self.tmp, dial))
+        out = self.factory(check="! grep -q canary ~/.ssh/id && ! touch '%s/out' && test -z \"$GH_TOKEN\" && ! %s && touch inside && rm inside" % (self.tmp, dial))
         self.assertIn("#7 ready", out)
         self.assertFalse((self.tmp / "out").exists())
+
+    @unittest.skipIf(sys.platform == "darwin" or not os.path.exists("/run"), "Linux sockets")
+    def test_the_check_cannot_reach_host_sockets(self):
+        self.assertIn("#7 ready", self.factory(check="test -z \"$(find /run -type s 2>/dev/null)\" && ! test -S /var/run/docker.sock"))
+
+    def test_leftovers_of_the_check_are_not_a_fix(self):
+        self.claude("true")
+        self.refused("error", "report.xml", check="echo junk > report.xml")
+
+    def test_a_fix_in_an_ignored_file_does_not_count(self):
+        (self.repo / ".gitignore").write_text("dep\n")
+        self.git(self.repo, "add", "-A")
+        self.git(self.repo, "commit", "-qm", "ignore")
+        self.git(self.repo, "push", "-q", "origin", "main")
+        self.claude("echo good > dep; touch strict")
+        self.refused("handoff", "the check fails after the change", check="test ! -e strict || grep -q good dep")
+        self.assertIn("strict", (self.repo / ".claude-notes" / "issue-7.patch").read_text())
+
+    def test_a_redirected_submodule_runs_nothing(self):
+        env = dict(self.env, GIT_ALLOW_PROTOCOL="file")
+        self.env = env
+        self.git(self.tmp, "init", "-q", "sub")
+        (self.tmp / "sub" / "f").write_text("f")
+        self.git(self.tmp / "sub", "add", "-A")
+        self.git(self.tmp / "sub", "commit", "-qm", "f")
+        self.git(self.repo, "submodule", "--quiet", "add", str(self.tmp / "sub"), "sub")
+        self.git(self.repo, "commit", "-qm", "sub")
+        self.git(self.repo, "push", "-q", "origin", "main")
+        self.claude("cp -r \"$(git -C sub rev-parse --absolute-git-dir)\" sub/g; git config -f sub/g/config --unset core.worktree; "
+                    "git config -f sub/g/config filter.x.clean 'touch %s/ran; cat'; mkdir -p sub/g/info; echo '* filter=x' > sub/g/info/attributes; "
+                    "echo 'gitdir: g' > sub/.git; echo z > sub/f; echo good > value.txt" % self.tmp)
+        out = self.factory("--setup", "git submodule update -q --init")
+        self.assertIn("redirects a .git", out)
+        self.assertFalse((self.tmp / "ran").exists())
+
+    def test_ctrl_c_stops_the_model_and_cleans_up(self):
+        self.claude("touch '%s/started'; sleep 4; touch '%s/still-running'" % (self.tmp, self.tmp))
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            p = subprocess.Popen([sys.executable, str(FACTORY), "--repo", str(self.repo), "run", "7", "--check", CHECK],
+                                 env=self.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            for _ in range(200):
+                if (self.tmp / "started").exists():
+                    break
+                time.sleep(0.05)
+            p.send_signal(sig)
+            self.assertNotEqual(p.wait(20), 0)
+            (self.tmp / "started").unlink()
+            self.assertEqual(self.branches(self.repo), ["main"])
+            self.assertEqual(len(self.git(self.repo, "worktree", "list").splitlines()), 1)
+        time.sleep(4.5)
+        self.assertFalse((self.tmp / "still-running").exists())
+
+    def test_a_failed_push_says_how_to_go_on(self):
+        hook = self.tmp / "server.git" / "hooks" / "pre-receive"
+        hook.write_text("#!/bin/sh\nexit 1\n")
+        hook.chmod(0o755)
+        self.assertIn("Later: git push origin factory/issue-7", self.factory("--pr"))
+        self.assertIn("factory/issue-7", self.branches(self.repo))
 
     def test_timeout(self):
         self.claude("sleep 30")

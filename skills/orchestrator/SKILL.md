@@ -26,9 +26,10 @@ Done when someone else could run the measure and tell whether to stop.
 
 ## 2. Open the notes
 
-Create `.claude-notes/NOTES.md`, and `.claude-notes/.gitignore` containing `*`
-so the notes stay on this machine. If the file exists, continue from it after
-checking its claims against the current code.
+In the main checkout create `.claude-notes/NOTES.md`, and `.claude-notes/.gitignore` containing `*`
+so the notes stay on this machine. If the file exists for this goal, continue
+from it after checking its claims against the current code. For another goal,
+ask which one to work on.
 
 ```markdown
 # <goal>
@@ -85,7 +86,9 @@ For a number, follow `metric-loop`. For anything else use the same circle:
 ## 6. Report
 
 Start value to end value, what was kept, what was reverted and why, which stop
-condition ended it, and what only the user can do.
+condition ended it, and what only the user can do. When the goal is finished,
+move lasting facts to `MEMORY.md` and delete `NOTES.md`, because it would load
+into every later session. Keep it when the work stopped at a limit and may resume.
 
 ## Limits that hold
 

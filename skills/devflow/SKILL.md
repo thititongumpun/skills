@@ -17,7 +17,7 @@ phase 1 for a new idea, or phase 0 when asked to suggest ideas. Ask only if the 
 unclear. Route a standalone bug directly to `debug-fix` and stop at its
 requested outcome. Route an open-ended numeric optimization goal (latency,
 test runtime, bundle size, eval score, throughput) to `metric-loop` (or `yolo`
-when unattended overnight). Route a goal that spans many features or sessions
+when unattended overnight). Route a goal that spans several features
 to `orchestrator`. A detailed feature request is not plan approval.
 
 Before phase 1 or 2, write down the goal, the check that shows it and the point
@@ -76,11 +76,13 @@ Check tools once and include the rules in each authorized handoff.
 Respect explicit phase approvals and the user's authorized scope. Confirm
 design and plan before delegated edits unless already approved. Pause at
 unresolved decisions. Silence never grants approval. Require authorization
-for external actions, including publishing. At a pause and before compacting,
-record the last verified step, decisions, remaining attempts and next check in
-`.claude-notes/NOTES.md` (with a `.gitignore` of `*` beside it). The plugin's
-`SessionStart` hook loads it back; elsewhere read it first. Resume there, and
-delete it when the feature closes.
+for external actions, including publishing. At a pause, at each
+phase boundary, approval and failed repair, record the last verified step,
+decisions, remaining attempts and next check in `.claude-notes/NOTES.md` of the
+main checkout, also when you work in a worktree (with a `.gitignore` of `*`
+beside it). The plugin's `SessionStart` hook loads it back; elsewhere read it
+first. Resume there. When the feature closes delete it, unless it holds an
+`orchestrator` goal or other work: then remove only your own lines.
 
 Ask the advisor (see the routing guide) before approving a design or plan that
 is costly to undo, and when review fixes return to phase 3 a second time.

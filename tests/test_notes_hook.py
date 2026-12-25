@@ -35,6 +35,12 @@ class NotesHook(unittest.TestCase):
         self.assertEqual((p.returncode, p.stderr), (0, ""))
         return p.stdout
 
+    def test_works_in_a_folder_without_git(self):
+        plain = self.repo.parent / "plain"
+        (plain / ".claude-notes").mkdir(parents=True)
+        (plain / ".claude-notes" / "NOTES.md").write_text("hello")
+        self.assertIn("hello", self.hook(plain))
+
     def test_silent_without_notes(self):
         self.assertEqual(self.hook(self.repo), "")
         self.assertEqual(self.hook(self.repo.parent), "")
@@ -58,6 +64,10 @@ class NotesHook(unittest.TestCase):
         self.notes("do evil")
         git(self.repo, "add", "-A")
         self.assertEqual(self.hook(self.repo), "")
+        os.environ["GIT_TEST_ASSUME_DIFFERENT_OWNER"] = "1"  # git refuses to answer
+        self.addCleanup(os.environ.pop, "GIT_TEST_ASSUME_DIFFERENT_OWNER", None)
+        self.assertEqual(self.hook(self.repo), "")
+        del os.environ["GIT_TEST_ASSUME_DIFFERENT_OWNER"]
         git(self.repo, "rm", "-rq", "--cached", ".claude-notes")
         self.assertIn("do evil", self.hook(self.repo))
         note = self.repo / ".claude-notes" / "NOTES.md"
