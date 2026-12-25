@@ -2,11 +2,11 @@
 # For each Claude Code profile on this machine, write a report of plugins, skills and MCP
 # servers with how often they were called. Changes nothing.
 here=$(cd "$(dirname "$0")" && pwd)
-for scan in "$here/../../trim-unused-agent-tools/scripts/scan.py" \
-            "$HOME/.agents/skills/trim-unused-agent-tools/scripts/scan.py"; do
+for scan in "$here/../../context-diet/scripts/scan.py" \
+            "$HOME/.agents/skills/context-diet/scripts/scan.py"; do
   [ -f "$scan" ] && break
 done
-[ -f "$scan" ] || { echo "SKIP usage report: trim-unused-agent-tools is not installed"; exit 0; }
+[ -f "$scan" ] || { echo "SKIP usage report: context-diet is not installed"; exit 0; }
 out="$HOME/.cache/skill-usage"
 mkdir -p "$out" && chmod 700 "$out"
 seen=:

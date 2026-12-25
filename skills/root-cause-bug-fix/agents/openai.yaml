@@ -1,4 +1,0 @@
-interface:
-  display_name: "Debug & Fix"
-  short_description: "Trace a bug, plan a fix, and verify the result"
-  default_prompt: "Use $root-cause-bug-fix to reproduce this bug, trace its cause, plan a fix, and verify it with a regression test."

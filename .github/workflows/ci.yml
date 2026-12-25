@@ -33,4 +33,4 @@ jobs:
         run: sudo apt-get install -y -q bubblewrap && sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: python -m unittest discover -s tests -v
       - run: python hooks/test_read_range.py
-      - run: /bin/bash skills/check-skill-dependencies/scripts/doctor.sh --selftest
+      - run: /bin/bash skills/skills-doctor/scripts/doctor.sh --selftest

@@ -34,36 +34,36 @@ class RetireRenamed(Base):
 
     def test_moves_our_old_copy_and_its_lock_entry(self):
         shared = self.home / ".agents/skills"
-        skill(shared / "yolo", "old words")
-        skill(shared / "unattended-overnight-run", "new words")
+        skill(shared / "long-haul", "old words")
+        skill(shared / "multi-session-goal-runner", "new words")
         lock = self.home / ".agents/.skill-lock.json"
-        lock.write_text(json.dumps({"skills": {"yolo": {"source": "thititongumpun/skills"}, "x": {"source": "o/r"}}}))
+        lock.write_text(json.dumps({"skills": {"long-haul": {"source": "thititongumpun/skills"}, "x": {"source": "o/r"}}}))
         self.retire()
-        self.assertFalse((shared / "yolo").exists())
-        self.assertEqual(len(list(self.home.glob(".agents/renamed-skills-backup/*/*yolo/SKILL.md"))), 1)
+        self.assertFalse((shared / "long-haul").exists())
+        self.assertEqual(len(list(self.home.glob(".agents/renamed-skills-backup/*/*long-haul/SKILL.md"))), 1)
         self.assertEqual(set(json.loads(lock.read_text())["skills"]), {"x"})
 
     def test_moves_a_copy_without_a_lock_entry_when_the_description_matches(self):
-        skill(self.home / ".agents/skills/chat-in-thai", "Switch the chat to Thai. Formerly thai.")
-        skill(self.home / ".claude/skills/thai", "Switch the chat to Thai.")
-        skill(self.home / ".agents/skills/thai", "Switch the chat to Thai.")
+        skill(self.home / ".agents/skills/multi-session-goal-runner", "Switch the chat to Thai. Formerly long-haul.")
+        skill(self.home / ".claude/skills/long-haul", "Switch the chat to Thai.")
+        skill(self.home / ".agents/skills/long-haul", "Switch the chat to Thai.")
         # the first 50 characters decide, so pad both the same way
-        for path in self.home.glob(".*/skills/*thai/SKILL.md"):
+        for path in self.home.glob(".*/skills/*/SKILL.md"):
             path.write_text(path.read_text().replace("Switch the chat", "Switch the whole running conversation in this chat"))
         self.retire()
-        self.assertFalse((self.home / ".claude/skills/thai").exists())
-        self.assertFalse((self.home / ".agents/skills/thai").exists())
+        self.assertFalse((self.home / ".claude/skills/long-haul").exists())
+        self.assertFalse((self.home / ".agents/skills/long-haul").exists())
 
     def test_keeps_someone_elses_skill_with_the_same_name(self):
-        skill(self.home / ".agents/skills/idea-to-pull-request", "ours")
-        skill(self.home / ".agents/skills/devflow", "theirs")
+        skill(self.home / ".agents/skills/multi-session-goal-runner", "ours")
+        skill(self.home / ".agents/skills/long-haul", "theirs")
         self.assertIn("KEEP", self.retire())
-        self.assertTrue((self.home / ".agents/skills/devflow").exists())
+        self.assertTrue((self.home / ".agents/skills/long-haul").exists())
 
     def test_keeps_the_old_copy_until_the_new_name_is_installed(self):
-        skill(self.home / ".agents/skills/devflow", "ours")
+        skill(self.home / ".agents/skills/long-haul", "ours")
         self.retire()
-        self.assertTrue((self.home / ".agents/skills/devflow").exists())
+        self.assertTrue((self.home / ".agents/skills/long-haul").exists())
 
     def test_new_names_exist_in_this_repo(self):
         sys.path.insert(0, str(SCRIPTS))

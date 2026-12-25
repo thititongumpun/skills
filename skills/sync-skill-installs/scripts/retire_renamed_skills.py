@@ -13,22 +13,7 @@ import time
 from pathlib import Path
 
 RENAMED = {
-    "autopilot": "plan-delegate-review-task",
-    "context-diet": "trim-unused-agent-tools",
-    "debezium": "debezium-cdc-advisor",
-    "debug-fix": "root-cause-bug-fix",
-    "devflow": "idea-to-pull-request",
-    "explain-repo": "explain-unfamiliar-repo",
-    "fetch-403": "read-blocked-web-page",
     "long-haul": "multi-session-goal-runner",
-    "metric-loop": "optimize-one-metric",
-    "n8n-upgrade": "upgrade-self-hosted-n8n",
-    "peekaboo-teams": "send-teams-chat-on-mac",
-    "rabbitmq": "rabbitmq-build-and-operate",
-    "repo-heal": "whole-repo-bug-sweep",
-    "skills-doctor": "check-skill-dependencies",
-    "thai": "chat-in-thai",
-    "yolo": "unattended-overnight-run",
 }
 HOME = Path.home()
 SHARED = HOME / ".agents/skills"

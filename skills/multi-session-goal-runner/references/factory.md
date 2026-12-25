@@ -41,7 +41,7 @@ person reads every PR. `--setup` runs with network, before the model starts.
 
 - **review**: draft PR open. Check the cause and that the test fails without the fix.
 - **ready**: branch made, not pushed. The row shows the command that publishes it.
-- **handoff**: a person is needed. The reason says where to start, and an attempt that was made is kept as `.claude-notes/issue-<n>.patch`. `root-cause-bug-fix` can take it from there.
+- **handoff**: a person is needed. The reason says where to start, and an attempt that was made is kept as `.claude-notes/issue-<n>.patch`. `debug-fix` can take it from there.
 - **error**: setup, sign-in, the check or publishing. Fix that, then run again, or publish by hand when the row says the branch is made.
 - **skipped**: closed, no label, or the branch exists. Delete the branch to start over.
 

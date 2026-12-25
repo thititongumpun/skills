@@ -89,7 +89,7 @@ Claude profile, and the settings that turn a skill off do not travel between the
 answer it on each one:
 
 1. Step 8 writes one report per Claude profile on this machine.
-2. Follow `trim-unused-agent-tools` from its "ask" step with that profile's report. The
+2. Follow `context-diet` from its "ask" step with that profile's report. The
    user picks the IDs; a sync alone never turns anything off.
 3. Apply the picks to that profile only (`CLAUDE_CONFIG_DIR` set to it), then name the
    other machines where this has not been done.

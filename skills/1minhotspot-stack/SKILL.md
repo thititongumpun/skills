@@ -1,7 +1,7 @@
 ---
 name: 1minhotspot-stack
 argument-hint: "[status | logs <service> | deploy <app> | rollback <app> [tag] | backup | <change request for an app>]"
-description: Change, build, ship, and verify the 1minhotspot-stack monorepo apps (worker, fb-bot, warehouse + warehouse-hub, studio on the homelab docker compose; web on Cloudflare Workers) — how the apps connect, moon tests, GHCR publish workflows and release tags, pulling a new image onto the homelab via deploy/homelab/compose.yml, health checks, logs, backups, and image-tag rollback. Use when the user mentions 1minhotspot, 1minhotspot-worker, fb-auto-reply / fb-bot, warehouse / warehouse-hub, studio (ex lao-lotto), 1minhotspot.com, asks whether the stack is healthy, wants an app deployed or rolled back, or asks how the pieces talk to each other. n8n workflows belong to my-facebook-reels-workflows; n8n version bumps to upgrade-self-hosted-n8n.
+description: Change, build, ship, and verify the 1minhotspot-stack monorepo apps (worker, fb-bot, warehouse + warehouse-hub, studio on the homelab docker compose; web on Cloudflare Workers) — how the apps connect, moon tests, GHCR publish workflows and release tags, pulling a new image onto the homelab via deploy/homelab/compose.yml, health checks, logs, backups, and image-tag rollback. Use when the user mentions 1minhotspot, 1minhotspot-worker, fb-auto-reply / fb-bot, warehouse / warehouse-hub, studio (ex lao-lotto), 1minhotspot.com, asks whether the stack is healthy, wants an app deployed or rolled back, or asks how the pieces talk to each other. n8n workflows belong to my-facebook-reels-workflows; n8n version bumps to n8n-upgrade.
 ---
 
 # 1minhotspot stack
@@ -18,7 +18,7 @@ merged commit is not done; a `healthy` container with a clean log tail is.
 | `apps/web` | **this skill**: Cloudflare Workers build/deploy, D1 migrations |
 | `packages/go`, `packages/hub-events` | **this skill** (shared code / schema) |
 | `workflows/*.json` in n8n, the n8n container | `my-facebook-reels-workflows` (sync, edit, import, restart) |
-| n8n version upgrade | `upgrade-self-hosted-n8n` |
+| n8n version upgrade | `n8n-upgrade` |
 | `deploy/cloud/`, `deploy/hetzner/` host migration | read-only context here; a migration is its own task — confirm with the user before running any of those scripts |
 
 Never import, publish, or restart n8n from this skill.

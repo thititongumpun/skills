@@ -9,7 +9,7 @@ You are the main session: you split the work, decide and sum up. Workers do the
 work, an advisor questions it, notes remember it.
 
 A short task needs none of this: do it directly. One feature from idea to PR is
-`idea-to-pull-request`, one bug is `root-cause-bug-fix`, a hands-off task list is `plan-delegate-review-task`. Use
+`devflow`, one bug is `debug-fix`, a hands-off task list is `autopilot`. Use
 those skills inside this frame when a step matches.
 
 ## 1. Lock the goal
@@ -73,7 +73,7 @@ recommendation with evidence. You decide and write the decision down.
 
 ## 5. Improve in a loop
 
-For a number, follow `optimize-one-metric`. For anything else use the same circle:
+For a number, follow `metric-loop`. For anything else use the same circle:
 
 1. **Profile**: find where the most time, failures or complaints come from.
 2. **Fix** the largest one, as one change.

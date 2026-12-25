@@ -28,7 +28,7 @@ class Profile(unittest.TestCase):
         )
 
     def scan(self, **env):
-        result = self.run_in_home(sys.executable, SKILLS / "trim-unused-agent-tools/scripts/scan.py", "--json", **env)
+        result = self.run_in_home(sys.executable, SKILLS / "context-diet/scripts/scan.py", "--json", **env)
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
 
@@ -51,7 +51,7 @@ class Profile(unittest.TestCase):
 
     def test_doctor_finds_plugins_of_the_profile_in_use(self):
         self.write("other/plugins/installed_plugins.json", {"plugins": {"superpowers@market": [], "context7@market": []}})
-        doctor = SKILLS / "check-skill-dependencies/scripts/doctor.sh"
+        doctor = SKILLS / "skills-doctor/scripts/doctor.sh"
         found = self.run_in_home("/bin/bash", doctor, CLAUDE_CONFIG_DIR=str(self.home / "other")).stdout
         ok = next(line for line in found.splitlines() if line.startswith("OK:"))
         self.assertIn("superpowers", ok)
