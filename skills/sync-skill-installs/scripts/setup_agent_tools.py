@@ -35,6 +35,7 @@ from pathlib import Path
 HOME = Path.home()
 HERE = Path(__file__).resolve().parent
 problems = []
+backed_up = set()
 
 
 def run(cmd, **kw):
@@ -54,11 +55,17 @@ def load_json(p):
     return json.loads(p.read_text())
 
 
+def backup(p):
+    """Keep the file as it was before this run, even when a later step edits it again."""
+    if p.exists() and p not in backed_up:
+        shutil.copy2(p, p.with_name(p.name + ".bak-agent-tools"))
+    backed_up.add(p)
+
+
 def save_json(p, d):
     p = Path(p)
     p.parent.mkdir(parents=True, exist_ok=True)
-    if p.exists():
-        shutil.copy2(p, p.with_name(p.name + ".bak-agent-tools"))
+    backup(p)
     p.write_text(json.dumps(d, indent=2) + "\n")
 
 
@@ -197,11 +204,9 @@ if rtk_bin:
             missing = [d for d in extra_ignores if f'"{d}"' not in body]
             if not missing:
                 return match.group(0)
-            indent = "    "
-            ins = "".join(f'{indent}"{d}",\n' for d in missing)
-            if body.endswith("\n"):
-                return f"ignore_dirs = [{body}{ins}]"
-            return f"ignore_dirs = [{body}\n{ins}]"
+            # In front, so it does not matter whether the last entry ends with a comma.
+            ins = "".join(f'\n    "{d}",' for d in missing)
+            return f"ignore_dirs = [{ins}{body if body[:1].isspace() else ' ' + body}]"
 
         updated = re.sub(r"ignore_dirs\s*=\s*\[([^\]]*)\]", patch_ignore_dirs, updated, count=1)
 
@@ -219,11 +224,11 @@ if rtk_bin:
         want_excludes = ["rg", "grep", "cat", "head", "tail"]
 
         def patch_exclude_commands(match):
-            existing = re.findall(r'"([^"]+)"', match.group(1))
-            merged = existing + [c for c in want_excludes if c not in existing]
-            if merged == existing:
+            body = match.group(1)
+            missing = [c for c in want_excludes if f'"{c}"' not in body and f"'{c}'" not in body]
+            if not missing:
                 return match.group(0)
-            return "exclude_commands = [" + ", ".join(f'"{c}"' for c in merged) + "]"
+            return "exclude_commands = [" + "".join(f'"{c}", ' for c in missing) + body + "]"
 
         if re.search(r"(?m)^exclude_commands\s*=\s*\[[^\]]*\]", updated):
             updated = re.sub(r"(?m)^exclude_commands\s*=\s*\[([^\]]*)\]", patch_exclude_commands, updated, count=1)
@@ -235,7 +240,7 @@ if rtk_bin:
             updated = updated.rstrip() + f"\n\n[hooks]\n{excl_line}\n"
 
         if updated != text:
-            shutil.copy2(rtk_cfg, rtk_cfg.with_name(rtk_cfg.name + ".bak-agent-tools"))
+            backup(rtk_cfg)
             rtk_cfg.write_text(updated)
             print(f"+ {rtk_cfg}: updated exclude_commands, grep limits, and ignore_dirs")
         else:
@@ -289,7 +294,7 @@ for md in instruction_files:
         )
     elif re.search(r"(?m)^## Bounded search\s*$", old):
         new = re.sub(
-            r"(?ms)^## Bounded search\s*\n.*?(?=\n\n?(?:## |<claude-mem-context>)|\s*\Z)",
+            r"(?ms)^## Bounded search\s*\n.*?(?=\n\n?(?:##? |<claude-mem-context>)|\s*\Z)",
             BOUNDED_SEARCH_BLOCK,
             old,
             count=1,
@@ -304,8 +309,7 @@ for md in instruction_files:
         new += "\n"
 
     if new != old:
-        if md.exists():
-            shutil.copy2(md, md.with_name(md.name + ".bak-agent-tools"))
+        backup(md)
         md.write_text(new)
         print(f"+ {md}: updated Bounded search block")
     else:
