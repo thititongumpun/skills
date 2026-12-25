@@ -18,7 +18,7 @@ unclear. Route a standalone bug directly to `debug-fix` and stop at its
 requested outcome. Route an open-ended numeric optimization goal (latency,
 test runtime, bundle size, eval score, throughput) to `metric-loop` (or `yolo`
 when unattended overnight). Route a goal that spans several features
-to `long-haul`. A detailed feature request is not plan approval.
+to `multi-session-goal-runner`. A detailed feature request is not plan approval.
 
 Before phase 1 or 2, write down the goal, the check that shows it and the point
 where work stops. They become the acceptance criteria.
@@ -27,9 +27,9 @@ Check tools once and include the rules in each authorized handoff.
 
 - Use `rtk` for routine commands. Use `rtk proxy` for raw traces, parsers
   and searches over output. Preserve the producer exit status separately.
-- When the repo root contains `.codegraph/`, use `codegraph_explore` or
-  `codegraph explore` first. Map affected callers and tests before edits.
-  Leave indexing to the user.
+- Use CodeGraph only in a large repo (500 or more files in `git ls-files | wc -l`)
+  whose root contains `.codegraph/`: `codegraph_explore` or `codegraph explore` first. Map affected callers and tests before edits.
+  Elsewhere use bounded search. Leave indexing to the user.
 - Follow the global `Bounded search` rule (`context-mode` cuts results over
   4,096 B): read files with `Read` (`offset: 1` for a whole file; never Bash
   `cat`/`sed -n`/`head` or a `ctx_execute` dump), one command per Bash call (no
@@ -82,7 +82,7 @@ decisions, remaining attempts and next check in `.claude-notes/NOTES.md` of the
 main checkout, also when you work in a worktree (with a `.gitignore` of `*`
 beside it). The plugin's `SessionStart` hook loads it back; elsewhere read it
 first. Resume there. When the feature closes delete it, unless it holds an
-`long-haul` goal or other work: then remove only your own lines.
+`multi-session-goal-runner` goal or other work: then remove only your own lines.
 
 Ask the advisor (see the routing guide) before approving a design or plan that
 is costly to undo, and when review fixes return to phase 3 a second time.

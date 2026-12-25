@@ -19,7 +19,7 @@ STATE = Path(os.environ.get("CLAUDE_CONFIG_DIR") or HOME).expanduser() / ".claud
 PROTECTED = {"claude-mem", "context-mode", "skills@thititongumpun", "codegraph", "context-diet"}
 CALL = re.compile(r'"name":"(?:Skill|Agent|Task)","input":(?=\{)')
 SLASH = re.compile(r"<command-name>/?([A-Za-z0-9:_-]+)")
-MCP = re.compile(r'"name":"mcp__([A-Za-z0-9_-]+?)__')
+MCP = re.compile(r'"name":"mcp__([A-Za-z0-9_-]+?)__[^"]*","input":')  # a call; transcripts also hold tool schemas
 
 
 def load(path):

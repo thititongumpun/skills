@@ -25,10 +25,11 @@ of the `ponytail` skill once. Apply these rules to any authorized handoff too.
   Use `rtk proxy` for raw traces, machine-readable results, and anything
   piped into a search or parser, e.g. `rtk proxy git diff | grep -F "timeout"`.
   Confirm the producer's exit status. A filtered summary can hide failures.
-- In indexed repos, start code lookup with `codegraph_explore` or
+- Use CodeGraph only in a large repo (500 or more files in `git ls-files | wc -l`)
+  that has an index: start code lookup with `codegraph_explore` or
   `codegraph explore "<symbol or question>"`. Trace callers before changing
-  shared code. Check current source for gaps or stale results. Without an
-  index, skip CodeGraph and use bounded search. Leave indexing to the user.
+  shared code. Check current source for gaps or stale results. In a
+  smaller repo or without an index, skip CodeGraph and use bounded search. Leave indexing to the user.
 - Follow the global `Bounded search` rule (`context-mode` cuts results over
   4,096 B): read files with `Read` (`offset: 1` for a whole file; never Bash
   `cat`/`sed -n`/`head` or a `ctx_execute` dump), one command per Bash call (no
@@ -128,7 +129,7 @@ optimization instead of a targeted fix, hand off to `metric-loop`.
 Checkpoint after a failed repair, at interruption or at handoff: put the routing guide's
 handoff list in `.claude-notes/NOTES.md` (with a `.gitignore` of `*` beside it)
 and delete it once the bug is closed. If the file already holds other work, such
-as devflow's or long-haul's, add your lines and later remove only those.
+as devflow's or multi-session-goal-runner's, add your lines and later remove only those.
 
 Example: if a saved setting disappears after restart, compare the submitted
 value, persisted value and reloaded value. If the store contains `false` but

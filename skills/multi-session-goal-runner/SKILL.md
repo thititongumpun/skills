@@ -1,6 +1,6 @@
 ---
-name: long-haul
-description: Run one goal across many steps or sessions from a main session that splits work, decides and sums up, with fresh-context workers, a read-only advisor and notes that survive compact and resume. Use for "long haul", "งานยาว", "ทำต่อจากเมื่อวาน", "ทำไปเรื่อย ๆ จนถึงเป้า", work too long for one session, or setting up headless bug fixing ("โรงงาน", "factory").
+name: multi-session-goal-runner
+description: Run one goal across many steps or sessions from a main session that splits work, decides and sums up, with fresh-context workers, a read-only advisor and notes that survive compact and resume. Use for "long haul", "งานยาว", "ทำต่อจากเมื่อวาน", "ทำไปเรื่อย ๆ จนถึงเป้า", work too long for one session, or setting up headless bug fixing ("โรงงาน", "factory"). Formerly long-haul.
 ---
 
 # Long haul

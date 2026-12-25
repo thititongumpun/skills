@@ -14,9 +14,11 @@ python3 <skill folder>/scripts/factory.py --repo . status
    bubblewrap socat`) or macOS. Native Windows has no sandbox: use WSL2.
 2. The check must pass on the main branch without network and leave only files
    that git ignores. The factory stops when it does not.
-3. The user reads an issue and adds the `factory` label. The label is the
-   permission: an issue is text from outside, and anyone may write one.
-4. Run one issue without `--pr` and read the branch with the user. Add `--pr`
+3. The label is a name this script chose, not one GitHub has. Make it once per repo:
+   `gh label create factory --description "The factory may try this issue"` (or
+   use one you have with `--label <name>`).
+4. The user reads an issue and adds the label. It is the permission: an issue is text from outside, and anyone may write one.
+5. Run one issue without `--pr` and read the branch with the user. Add `--pr`
    when they say so.
 
 ## What holds it

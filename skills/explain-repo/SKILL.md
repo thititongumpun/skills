@@ -1,7 +1,7 @@
 ---
 name: explain-repo
 argument-hint: "[repo path or subdirectory]"
-description: Explain what an unfamiliar codebase actually does — a plain-English summary, one diagram, the external services it depends on, and an explicit list of what couldn't be determined — tracing real call paths via CodeGraph rather than guessing. Read-only. Use when the user says "/explain-repo", "what does this repo do", "onboard me to this project", or wants an architecture overview of a repo they didn't write.
+description: Explain what an unfamiliar codebase actually does — a plain-English summary, one diagram, the external services it depends on, and an explicit list of what couldn't be determined — tracing real call paths (via CodeGraph in a large repo) rather than guessing. Read-only. Use when the user says "/explain-repo", "what does this repo do", "onboard me to this project", or wants an architecture overview of a repo they didn't write.
 ---
 
 # Wait, what does this repo do?
@@ -22,9 +22,11 @@ Target is the current directory unless the user names one. If it's a monorepo
 with several obvious apps, ask which one; a briefing that covers eleven
 services at once covers nothing.
 
-## Phase 1 — index it
+## Phase 1 — index it, if it is large
 
-Run `codegraph status <path>`. The MCP tools (`codegraph_explore`,
+Count the files: `git -C <path> ls-files | wc -l`. Under 500, skip CodeGraph,
+read entrypoints and manifests, follow the calls with search, and go to Phase 2.
+At 500 or more, run `codegraph status <path>`. The MCP tools (`codegraph_explore`,
 `codegraph_node`) only exist in a session that started inside an indexed
 repo, so the shell CLI is the reliable route; it prints the same output.
 
@@ -49,7 +51,7 @@ source. READMEs rot.
 
 ## Phase 3 — trace one real path
 
-`codegraph explore <entrypoint symbols>`, seeded from Phase 2. Follow exactly
+`codegraph explore <entrypoint symbols>` (search and `Read` without an index), seeded from Phase 2. Follow exactly
 one path end to end — the main request, the main job, the main command — from
 entry to the point where data lands somewhere. One traced path teaches more
 than ten summarized modules. `codegraph callers`/`callees <symbol>` resolves a

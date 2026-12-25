@@ -53,7 +53,7 @@ consumes no repair attempt. Without subagents, skip it and say so.
 
 Pass scope, approved decisions, file paths and ownership, initial working
 changes, reproduction, expected vs actual, attempts and disproved hypotheses,
-available tool rules (rtk proxy for raw output, indexed CodeGraph first,
+available tool rules (rtk proxy for raw output, indexed CodeGraph first in a repo of 500 or more files,
 Bash output under 4 KB: Read with `offset: 1` for files, one command per call, ctx_execute only for output you cannot bound, ponytail full), and the next acceptance check. Use concise redacted excerpts.
 On return include diff scope, commands, producer exit codes, before/after
 results, checks skipped and remaining uncertainty. Compact at or before

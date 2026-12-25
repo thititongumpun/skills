@@ -1,6 +1,6 @@
 {
   "name": "skills",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "Personal Claude Code skills \u2014 self-orchestrated task execution, Kafka/Confluent admin and dev, and more.",
   "author": {
     "name": "thititongumpun"
@@ -25,7 +25,7 @@
     "./skills/devflow",
     "./skills/explain-repo",
     "./skills/fetch-403",
-    "./skills/long-haul",
+    "./skills/multi-session-goal-runner",
     "./skills/metric-loop",
     "./skills/my-facebook-reels-workflows",
     "./skills/n8n-upgrade",

@@ -37,19 +37,19 @@ every startup/resume: silent when the third-party skills this repo routes to
 (archify, ppt-master, superpowers) are present, an error naming each missing
 one and its install line when not.
 
-### Needed for explain-repo: codegraph
+### Large repos only: codegraph
 
-`explain-repo` explains an unfamiliar repo by tracing real call paths, which it
-gets from a [CodeGraph](https://www.npmjs.com/package/@colbymchenry/codegraph)
-index rather than from grep:
+In a repo of 500 or more tracked files, `explain-repo`, `debug-fix`
+and `devflow` look code up in a [CodeGraph](https://www.npmjs.com/package/@colbymchenry/codegraph)
+index rather than with grep. Smaller repos use plain search:
 
 ```bash
 npm install -g @colbymchenry/codegraph
-codegraph init -i        # once per repo you want explained
+codegraph init -i        # once per large repo
 ```
 
-The skill checks for `.codegraph/` and offers to run `init` itself when the
-target repo has none. Without codegraph at all it still works — it falls back
+`explain-repo` offers to run `init` itself when a large repo has no
+`.codegraph/`. Without codegraph at all it still works — it falls back
 to reading entrypoints and config, and says in the report that the map is
 shallower.
 
@@ -100,6 +100,9 @@ tool).
 
 ## Skills
 
+`long-haul` is now `multi-session-goal-runner` (0.10.0). The old name still works as a
+word in a request, not as a slash command.
+
 - **debug-fix** — reproduce a bug, trace its cause, write a regression test and
   verify the fix. A second repair requires new evidence.
 - **devflow** — take an idea through design, planning, build, verification and
@@ -113,7 +116,7 @@ tool).
   an isolated branch, commit only verified gains beyond noise, revert misses,
   record Worked/Didn't work in `MEMORY.md` for human pruning, and compact at
   `min(400k, model limit)`.
-- **long-haul** — one goal across many sessions: lock goal, measure and stop,
+- **multi-session-goal-runner** — one goal across many sessions: lock goal, measure and stop,
   hand tasks to fresh workers (two at a time), ask a read-only advisor, and keep
   the state in `.claude-notes/NOTES.md`, which a `SessionStart` hook loads at
   start, resume, clear and compact. Optional: `scripts/factory.py` tries labelled
@@ -180,6 +183,7 @@ tool).
   project copies, refreshes the lock hashes, and proves both match source. The
   three locations don't share files, so editing `skills/` alone changes nothing
   an agent actually loads. Then bumps the plugin version and runs `claude plugin update` so
-  the installed Claude Code plugin follows once the repo is pushed.
+  the installed Claude Code plugin follows once the repo is pushed. Ends with a usage
+  report per Claude profile, so each machine can turn off what it never uses.
 
 When to reach for each, in the form agents read: [AGENTS.md](AGENTS.md).
