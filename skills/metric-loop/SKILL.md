@@ -16,6 +16,17 @@ up-front question burst, then silent), 3 (skip & log unsafe actions), 4
 When invoked directly, via `devflow`, or via `autopilot`, report one compact
 status line after each iteration and stop if a blocking decision appears.
 
+## Current stage
+
+Prefix every stage transition and iteration update with `[<N>/4 <Stage>]` and
+keep the same stage line at the top of the run trail:
+
+- `[1/4 Contract]` — locking metric, guardrails, scope, budget, branch
+- `[2/4 Baseline]` — verifying guardrails, measuring baseline + noise floor
+- `[3/4 Iterate · <k>/<max>]` — one compact status line per trial
+  (`<hypothesis> · <before> -> <after> · kept|reverted`)
+- `[4/4 Handback]` — final review brief and next actions
+
 ## 1. Lock the contract up front
 
 Resolve all five before editing — infer what you can from the repo and ask only

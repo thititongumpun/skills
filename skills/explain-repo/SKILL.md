@@ -16,6 +16,10 @@ guess.** An invented service or a hallucinated data flow is worse than a blank,
 because the reader can't tell the difference and will act on it. If you didn't
 read it, it goes in the ❓ section as a question.
 
+**Current stage:** prefix each phase transition with `[<N>/4 <Stage>] <status>`
+— `[0/4 Scope]` (if asking), `[1/4 Index]`, `[2/4 Read outside]`,
+`[3/4 Trace path]`, `[4/4 Report]`.
+
 ## Phase 0 — scope
 
 Target is the current directory unless the user names one. If it's a monorepo

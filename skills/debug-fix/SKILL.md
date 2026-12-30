@@ -16,6 +16,18 @@ installed SKILL.md, preferring local copies. If unavailable, follow the steps
 here. Keep the user's scope and permissions throughout. A helper's workflow
 doesn't authorize publishing, deployment, destructive operations or delegation.
 
+## Current stage
+
+Prefix every stage transition and progress update with a one-line stage tag:
+
+- Full fix: `[1/4 Trace]` → `[2/4 Plan]` → `[3/4 Fix]` (on retry:
+  `[3/4 Fix · attempt 2/2]`) → `[4/4 Verify]`.
+- Diagnosis-only: `[1/1 Trace]`. Plan-only: `[1/2 Trace]` → `[2/2 Plan]`.
+- Called from `devflow` 3b: keep the parent context (`[3b/6 Debug · 1/4 Trace]`).
+
+Include the current stage tag (`Stage: ...`) in `.claude-notes/NOTES.md` when
+checkpointing.
+
 ## Tools for every phase
 
 Check `rtk --version`, the repository root for `.codegraph/`, and availability

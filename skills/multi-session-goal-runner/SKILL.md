@@ -12,6 +12,14 @@ A short task needs none of this: do it directly. One feature from idea to PR is
 `devflow`, one bug is `debug-fix`, a hands-off task list is `autopilot`. Use
 those skills inside this frame when a step matches.
 
+## Current stage
+
+Prefix every stage transition and status update with `[<N>/5 <Stage>] <status>`:
+`[1/5 Goal]`, `[2/5 Notes]`, `[3/5 Execute]` (`[3/5 Advisor]` when consulting
+the read-only advisor), `[4/5 Iterate · <k>/<limit>]` (or `metric-loop`'s
+`[<N>/4 <Stage>]` for numeric goals), `[5/5 Report]`. Keep the same stage tag on
+the `Stage:` line in `.claude-notes/NOTES.md`.
+
 ## 1. Lock the goal
 
 Write three lines before any work, and get the user's yes when you had to guess
@@ -33,6 +41,7 @@ ask which one to work on.
 
 ```markdown
 # <goal>
+Stage: [<N>/5 <Stage>] <what is happening now>
 Measure: <command> · start <value> · now <value>
 Stop: <target> or <limit> · used <n>
 Next: <the one next step>

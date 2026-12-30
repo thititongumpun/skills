@@ -50,16 +50,21 @@ while keeping `autopilot`'s progress reporting, `.claude/autopilot-tasks.md`,
 The user is not driving this loop, so tell them where it is without being
 asked.
 
+- Lead every phase transition and progress update with a one-line current stage
+  tag: `[<N>/5 <Stage>] <status>` — `[0/5 Clarify]` (only when asking in
+  Phase 0), `[1/5 Plan]`, `[2/5 Execute]`, `[3/5 Review]`, `[4/5 Fix]` (skipped
+  when Phase 3 is clean), `[5/5 Hand back]`.
 - After Phase 1, print the full numbered task list. That's the total
   scope — the user can't judge "remaining" until they've seen it.
 - If `TodoWrite` is available, mirror the task list into it (one todo per
-  task, plus one for Review) and keep statuses current — that's the native
-  progress UI. The todo list is what the user actually watches.
+  task, plus one for Review) and keep statuses and the current stage up to date
+  — that's the native progress UI. The todo list is what the user actually
+  watches.
 - If it isn't available, reprint the checklist as state changes, so the
   user always sees what's done and what's left:
 
   ```
-  [3/8 done] Executing
+  [2/5 Execute] 3/8 tasks done
   ✅ 1. Define Avro schema + compatibility mode
   ✅ 2. Add idempotent producer config
   ✅ 3. Wire Schema Registry client
@@ -72,7 +77,7 @@ asked.
 
   Reprint on each state change, not on every tool call — one refreshed
   checklist per batch of task completions is enough.
-- In the fix loop, state the round: `[Review round 1/2] 3 findings, fixing`.
+- In the fix loop, state the round: `[4/5 Fix] Round 1/2 — 3 findings, fixing`.
 - On finish, hand back with the Phase 5 summary.
 
 ### Task file
@@ -84,14 +89,13 @@ the task list also lives on disk at `.claude/autopilot-tasks.md`.
   numbered list, one `- [ ]` per task.
 - Update the file on each state change — the same moments you'd reprint the
   checklist. Mark `- [x]` when a task's pass condition passed, and put the
-  currently running one(s) under a `**Executing:**` line at the top with the
-  phase and counts.
+  current stage, counts, and running task(s) on a `**Stage:**` line at the top.
 - Append the review rounds and the final outcome, so the finished file is
   the run's record.
 
 ```markdown
 # Autopilot: add DLQ handling to the order consumer
-**Executing:** 4. Add DLQ handling — phase 2, 3/8 done
+**Stage:** [2/5 Execute] 3/8 done — running 4. Add DLQ handling
 
 - [x] 1. Define Avro schema + compatibility mode
 - [ ] 4. Add DLQ handling
@@ -290,8 +294,9 @@ them. Before writing it, load both output skills with the Skill tool:
 `i-have-adhd` is not offered to the Skill tool — the stock plugin is
 user-invocable only — its rules already arrived via this repo's
 `hooks/adhd-output.sh` when this skill was invoked; apply them from there.
-Then write it under both: plain language, one line per item, no
-paragraphs, no jargon, no phase numbers, no model names, no tool names. If
+Then write it under both: keep `[5/5 Hand back]` as a single header line
+above the summary; inside the three headings use plain language, one line per
+item, no paragraphs, no jargon, no phase numbers, no model names, no tool names. If
 an explanation of a change would run longer than the change itself, cut
 the explanation — no design-notes essays. Someone who never read the plan
 should be able to act on it. Three headings, in this order, always all

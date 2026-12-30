@@ -46,6 +46,14 @@ Check tools once and include the rules in each authorized handoff.
 
 ## Phases
 
+**Current stage:** start every phase transition and progress update with a
+one-line stage tag: `[<phase>/6 <Stage>] <one-line status>` — `[0/6 Improve]`
+(when phase 0 runs), `[1/6 Design]`, `[2/6 Plan]`, `[3/6 Build]`
+(`[3b/6 Debug]`, `[3c/6 Verify]`), `[4/6 Review]`, `[5/6 Ship]`, `[6/6 Close]`.
+Keep the `/6` total when starting mid-flow or skipping a phase, and note any
+skip in one clause (e.g. `[3/6 Build] Skipped 2/6 Plan (small change) — ...`).
+Mirror the active stage in any native task/progress list if available.
+
 | # | Phase | Skill | Fallback |
 | --- | --- | --- | --- |
 | 0 | What to build | `improve` | 3 ranked ideas |
@@ -77,7 +85,8 @@ Respect explicit phase approvals and the user's authorized scope. Confirm
 design and plan before delegated edits unless already approved. Pause at
 unresolved decisions. Silence never grants approval. Require authorization
 for external actions, including publishing. At a pause, at each
-phase boundary, approval and failed repair, record the last verified step,
+phase boundary, approval and failed repair, record the current stage tag
+(`Stage: [<phase>/6 <Stage>]`), last verified step,
 decisions, remaining attempts and next check in `.claude-notes/NOTES.md` of the
 main checkout, also when you work in a worktree (with a `.gitignore` of `*`
 beside it). The plugin's `SessionStart` hook loads it back; elsewhere read it

@@ -36,11 +36,11 @@ Never install silently. Never skip the check because the step "can be done by ha
 
 ## Progress reports (every step, every run)
 
-Load `i-have-adhd:i-have-adhd` once after the preflight (invoke it, or read its `SKILL.md` if it is installed but hidden); its rules hold for the whole run. After each step finishes (and whenever a subagent returns), send a progress report in this exact shape:
+Load `i-have-adhd:i-have-adhd` once after the preflight (invoke it, or read its `SKILL.md` if it is installed but hidden); its rules hold for the whole run. Use the stage tag `[<N>/6 <Stage>]` — `[0/6 Preflight]`, `[1/6 Split modules]`, `[2/6 Module review]`, `[3/6 Final review]`, `[4/6 Report & ask]`, `[5/6 Fix]`, `[6/6 Lock it in]`. Announce `[<N>/6 <Stage>] <action>` when entering a step, and after each step finishes (and whenever a subagent returns), send a progress report in this exact shape:
 
 ```
-Step N of 6 done: <what now exists, concrete>
-Next: <the one action happening now>
+[N/6 <Stage>] done: <what now exists, concrete>
+Next: [N+1/6 <Next stage>] <the one action happening now>
 Remaining:
 1. <step> ~<time>
 2. <step> ~<time>

@@ -114,12 +114,14 @@ item, no paragraphs, cut any explanation longer than the thing it explains.
 
 ## Override 5 — The task file is the trail
 
-autopilot's task file (`.claude/autopilot-tasks.md`) is not optional here: the
-user is asleep and it's the only progress they can check mid-run and the only
-record if the session dies. Write it at the end of Phase 1 and keep it current
-through every state change, and append the Override 4 summary — Done,
-Assumptions, Deferred (unsafe), Blocked — to it when the run ends, so the file
-matches the report they wake up to.
+autopilot's stage tags (`[0/5 Clarify]` for Override 1, then `[1/5 Plan]` →
+`[5/5 Hand back]`; or `metric-loop`'s `[<N>/4 <Stage>]` in numeric-goal loop
+mode) and task file (`.claude/autopilot-tasks.md`) are not optional here: the
+user is asleep and the `**Stage:**` line plus checklist are the only progress
+they can check mid-run and the only record if the session dies. Write it at the
+end of Phase 1 and keep it current through every state change, and append the
+Override 4 summary — Done, Assumptions, Deferred (unsafe), Blocked — to it when
+the run ends, so the file matches the report they wake up to.
 
 ## Override 6 — Lazy by default, and say what you skipped
 
