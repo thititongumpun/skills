@@ -1,6 +1,6 @@
 ---
 name: devflow
-description: Idea → PR in one flow on any agent, with evidence-based debugging and automatic model failover; each phase run by its own installed skill (improve, brainstorming, writing-plans/to-tickets, subagent-driven-development/implement, code-review, pr, retro). Use for "devflow" or taking a feature from idea to PR.
+description: Idea → PR feature flow on any agent, routing each phase to its skill (improve, brainstorming, writing-plans/to-tickets, subagent-driven-development/implement, verification-before-completion, code-review, pr, retro). Use for "devflow" or taking a feature from idea to PR; standalone bugs go to debug-fix and numeric optimization goes to metric-loop.
 ---
 
 # devflow
@@ -92,7 +92,7 @@ phase boundary, approval and failed repair, record the current stage tag
 decisions, remaining attempts and next check in `.claude-notes/NOTES.md` of the
 main checkout, also when you work in a worktree (with a `.gitignore` of `*`
 beside it). The plugin's `SessionStart` hook loads it back; elsewhere read it
-first. Resume there. When the feature closes delete it, unless it holds an
+first. Resume there. When the feature closes delete it, unless it holds a
 `multi-session-goal-runner` goal or other work: then remove only your own lines.
 
 Ask the advisor (see the routing guide) before approving a design or plan that
@@ -150,3 +150,22 @@ Carry approved constraints and verification evidence across handoffs.
 - Subagents get a file path, not pasted content.
 - Big output: `rtk` first; keep each Bash call under 4 KB (`rg -l`, `-m 5`, `head -n 30`, one command per call); run logs, diffs or broad searches in `ctx_execute` and print only the answer, never a file dump.
 - Report material findings, switches and blockers briefly.
+
+## Example
+
+Triggers: *"run devflow to add coupon codes from idea to PR"*, *"start devflow at phase 3 using plans/coupons.md"*.
+
+```markdown
+[2/6 Plan] Task 1 — Cart.apply_coupon()
+- Requirement: apply fixed or percent discount in `cart.py`; do not touch checkout UI.
+- Definition of Done: `pytest tests/test_cart.py` fails before, passes after.
+- Test scope: unit tests for valid, expired, and >100% bounds; skip getter boilerplate.
+```
+
+Checkpoint in `.claude-notes/NOTES.md`:
+
+```markdown
+Stage: [3c/6 Verify] Task 1 green, 3b repairs used: 0/2
+Decisions: fixed-amount discount floors at 0 (approved by user)
+Next: [4/6 Review] code-review against branch base
+```
