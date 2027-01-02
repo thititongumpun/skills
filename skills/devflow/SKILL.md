@@ -69,10 +69,12 @@ Mirror the active stage in any native task/progress list if available.
 - Requirement unclear → `grill-with-docs` before phase 1 (`grill-me` with no repo);
   too big or foggy for one session → `wayfinder`.
 - Phase 0 writes `plans/*.md`: an approved implementation plan goes to phase 3, a vague one to phase 1.
+- For non-trivial changes (new module, architecture/schema/API change, or >3 files), run an independent read-only architecture review (Strongest / advisor) on the phase 1 design doc to catch edge cases, failure modes, coupling, and over-engineering; iterate until clean (cap 2 rounds) before locking the design. Skip for small low-risk changes.
+- Every phase 2 task states an explicit **Requirement** (behavior + in/out-of-scope boundaries), a falsifiable **Definition of Done** (exact runnable check), and its **test scope** (what to test and what to skip).
 - Use the approved design or supplied acceptance criteria as the spec.
 - `to-tickets`/`code-review` want `setup-matt-pocock-skills` once; without it use `.scratch/<feature>/issues/`.
 - Reuse a ticket review only if it covers the final verified diff. Respect the user’s commit and publication scope.
-- Review fixes loop to phase 3 at most twice, then hand back.
+- Phase 4 `code-review` includes an adversarial pre-merge bug hunt on the final diff (boundary conditions, error/state/concurrency paths, silent regressions, and bloated low-value tests — confirmed by trace or repro) before phase 5 Ship; confirmed fixes loop to phase 3 at most twice, then hand back.
 - `autopilot`/`yolo` plan for themselves: use them instead of devflow, never in phase 3 (both also support `metric-loop` for numeric optimization).
 - Before closing (phase 6 or final handback), append concise dated one-line
   `Worked` / `Didn't work` bullets (what was tried + evidence, no secrets) to
@@ -115,8 +117,9 @@ evidence and a revised hypothesis. Escalate to Strongest if available.
 
 ## Quality floor — token savings never cross it
 
-- Every behaviour change gets a failing test first (`tdd`) and a passing run at the end.
-- Every change gets at least one `code-review` pass and the approval gates above.
+- Every behaviour change gets a failing test first (`tdd`) and a passing run at the end, placed at the lowest **Test Pyramid** layer that catches the failure: **Unit** for pure logic/edge cases, **Integration** for DB/API/queue/contract seams, **E2E** only for critical user journeys; add **Eval testing** (fixed cases + measurable threshold/rubric) when changing prompts, LLM/agent logic, retrieval, or scoring.
+- **Prevent test bloat**: test business rules, trust boundaries, contracts, and regressions; skip tests for trivial pass-throughs, framework/SDK boilerplate, static styling/copy, and mock-mirror assertions that only prove the mock ran.
+- Every change gets at least one `code-review` pass (with pre-merge bug hunt) and the approval gates above.
 - Never cut validation at trust boundaries, error handling that prevents data loss,
   security, or anything the user asked for (ponytail's own never-cut list).
 - Savings come from reading and output, never from skipping a check.

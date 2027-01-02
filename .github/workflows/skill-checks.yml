@@ -1,0 +1,59 @@
+name: Skill checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skill-checks-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  tier1:
+    name: SkillEvaluator Tier 1 (quality + harness)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install skillevaluator
+        run: python -m pip install --quiet skillevaluator==1.5.0
+      - name: Quality check (all skills)
+        run: skillevaluator quality-check . -r cli --min-score 70
+      - name: Harness check & description budget (< 8,000 chars)
+        run: |
+          skillevaluator harness-check skills/devflow
+          python - <<'PY'
+          import pathlib, re, sys
+          total = 0
+          for p in sorted(pathlib.Path("skills").glob("*/SKILL.md")):
+              m = re.match(r"^---\n(.*?)\n---", p.read_text(encoding="utf-8"), re.S)
+              if not m:
+                  continue
+              fm = m.group(1)
+              dm = re.search(r"^description:\s*(.*)$", fm, re.M)
+              if not dm:
+                  continue
+              val = dm.group(1).strip()
+              if val in (">-", "|", ">", "|-"):
+                  lines = []
+                  after = fm[dm.end():].splitlines()[1:]
+                  for line in after:
+                      if line.startswith((" ", "\t")):
+                          lines.append(line.strip())
+                      else:
+                          break
+                  val = " ".join(lines)
+              total += len(val)
+          print(f"Total skill description length: {total} / 8000 chars")
+          if total > 8000:
+              print("ERROR: Catalog exceeds 8,000-char Claude Code / Codex listing budget.", file=sys.stderr)
+              sys.exit(1)
+          PY

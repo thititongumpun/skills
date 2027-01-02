@@ -1,7 +1,7 @@
 ---
 name: n8n-upgrade
 argument-hint: "[compose dir or target version]"
-description: Upgrade a self-hosted docker-compose n8n stack (n8nio/n8n plus the n8nio/runners sidecar) to a chosen or latest stable release with a docs-verified compatibility audit, pausing triggers and draining running executions before the restart (queued ones resume on startup, per the docs), a snapshot-based rollback, then resuming the paused workflows and checking executions run normally. Use when asked to update, upgrade, or bump n8n or its task runners, when the runner tag drifted from the n8n tag, when a release note names a removed node or env var the stack uses, or when an n8n upgrade broke workflows and needs rolling back. Official n8n docs and the upstream BREAKING-CHANGES.md only.
+description: Upgrade a self-hosted docker-compose n8n + n8nio/runners stack with a docs-verified breaking-change audit, pause/drain, snapshot rollback, resume, and execution verification. Official n8n docs only. Use when upgrading n8n or runners, fixing tag drift, checking removed nodes/env vars, or rolling back an upgrade.
 ---
 
 # n8n upgrade

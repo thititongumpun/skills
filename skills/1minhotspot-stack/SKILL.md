@@ -1,7 +1,7 @@
 ---
 name: 1minhotspot-stack
-argument-hint: "[status | logs <service> | deploy <app> | rollback <app> [tag] | backup | <change request for an app>]"
-description: Change, build, ship, and verify the 1minhotspot-stack monorepo apps (worker, fb-bot, warehouse + warehouse-hub, studio on the homelab docker compose; web on Cloudflare Workers) — how the apps connect, moon tests, GHCR publish workflows and release tags, pulling a new image onto the homelab via deploy/homelab/compose.yml, health checks, logs, backups, and image-tag rollback. Use when the user mentions 1minhotspot, 1minhotspot-worker, fb-auto-reply / fb-bot, warehouse / warehouse-hub, studio (ex lao-lotto), 1minhotspot.com, asks whether the stack is healthy, wants an app deployed or rolled back, or asks how the pieces talk to each other. n8n workflows belong to my-facebook-reels-workflows; n8n version bumps to n8n-upgrade.
+argument-hint: "[status | logs service | deploy app | rollback app [tag] | backup | change request]"
+description: Change, build, deploy, and verify 1minhotspot-stack monorepo apps (worker, fb-bot, warehouse, warehouse-hub, studio on homelab compose; web on Cloudflare Workers) — moon tests, GHCR publishes, health checks, logs, backups, and rollback. Use for 1minhotspot, fb-auto-reply, warehouse, studio, or 1minhotspot.com (n8n workflows use my-facebook-reels-workflows; n8n upgrades use n8n-upgrade).
 ---
 
 # 1minhotspot stack

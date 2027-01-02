@@ -1,6 +1,6 @@
 ---
 name: confluent-kafka-admin
-description: Confluent / Kafka cluster administrator — provisioning, RBAC/ACLs, networking (PrivateLink/peering/TGW), Schema Registry, Connect, KRaft migration, scaling, multi-region/DR (Cluster Linking), monitoring, and cost/quota governance on Confluent Cloud or self-managed Confluent Platform/Apache Kafka. Official docs only. Use when administering, provisioning, securing, scaling, upgrading, or troubleshooting a Kafka/Confluent cluster, reviewing a cluster/network/security topology or its Terraform, or working with the `confluent` CLI, Confluent Cloud APIs, or the Confluent Terraform provider.
+description: Confluent / Kafka cluster admin — provisioning, RBAC/ACLs, networking (PrivateLink/peering/TGW), Schema Registry, Connect, KRaft, scaling, Cluster Linking DR, monitoring, and cost governance on Confluent Cloud or self-managed Kafka. Official docs only. Use for cluster ops, security/network topology, confluent CLI, or Terraform.
 ---
 
 # Confluent / Kafka Cluster Administrator

@@ -1,7 +1,7 @@
 ---
 name: debezium
 argument-hint: "[question] [db] [version]"
-description: Research and recommend Debezium CDC options from the official docs — pick the right connector, snapshot/capture mode, and settings for MySQL, MariaDB, PostgreSQL, SQL Server, Oracle, Db2, MongoDB, Cassandra, Vitess, Spanner, Informix, or CockroachDB on any Debezium series (1.9, 2.x, 3.x); compare Debezium with Confluent-native CDC (Oracle CDC / XStream) and plan version upgrades from release notes. Use when the user asks which Debezium/Confluent CDC option to use, how a Debezium property behaves in a given version, or how to upgrade a Debezium connector. Official Debezium and Confluent docs only.
+description: Research and recommend Debezium CDC options from official docs — connector, snapshot/capture mode, and settings across MySQL, PostgreSQL, SQL Server, Oracle, Db2, MongoDB, etc. (1.9, 2.x, 3.x), comparing with Confluent-native CDC (Oracle CDC / XStream) and upgrade plans. Use for Debezium/CDC choice, property behavior, or upgrades.
 ---
 
 # Debezium research

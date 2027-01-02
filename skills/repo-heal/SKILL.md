@@ -110,10 +110,10 @@ Then ask which items to fix, by number, from the full list (e.g. "B1-B7, S2" or 
 
 ## Step 5: Fix (only the picked items)
 
-- Bug: `superpowers:systematic-debugging` (root cause) → failing test first (`superpowers:test-driven-development`) → fix.
+- Bug: `superpowers:systematic-debugging` (root cause) → failing test first (`superpowers:test-driven-development`) at the lowest **Test Pyramid** layer that reproduces it (Unit/Integration/E2E, or an **Eval case** for AI/LLM logic) → fix. Keep test scope lean: test the bug and contract, skip mock-mirror or boilerplate tests.
 - Refactor: use the `codebase-design` vocabulary; keep behavior identical, tests green before and after.
 - Independent fixes in different modules can go to `sonnet` subagents in parallel; fixes in risky modules or across seams stay with you.
-- After all fixes: invoke `simplify` on the diff, then `code-review` on the diff, fix what they confirm.
+- After all fixes: invoke `simplify` on the diff, then `code-review` (adversarial pre-merge bug hunt + bloat check) and loop confirmed fixes back until clean (cap 2 rounds).
 - Finish with `superpowers:verification-before-completion`: run each touched module's test command (from the project's docs, task runner, `package.json` scripts, `Makefile`, `go test ./...`, `pytest`, `cargo test`) and show the output.
 
 ## Step 6: Lock it in (so future agents keep the standard)

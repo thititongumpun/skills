@@ -1,6 +1,6 @@
 ---
 name: metric-loop
-description: Iterative numeric-goal optimization loop for any agent — lock a measurable metric, guardrails, and budget, run a baseline with noise floor, try one focused hypothesis per iteration on an isolated branch, keep and commit only verified improvements beyond noise, revert misses, record Worked/Didn't work in MEMORY.md for human pruning, and compact at min(400k, model limit). Use for "metric loop", "optimize latency/runtime/bundle/score/throughput", "ลองตอนกลางคืน", "autoresearch", or open-ended numeric optimization (daytime watched or overnight via yolo).
+description: Iterative numeric-goal optimization loop — lock metric, guardrails, and budget, measure baseline with noise floor, test one hypothesis per iteration on an isolated branch, commit only verified gains, log to MEMORY.md, and compact at 400k. Use for "metric loop", optimizing latency/runtime/bundle/score/throughput, "ลองตอนกลางคืน", or "autoresearch".
 ---
 
 # Metric Loop
@@ -34,8 +34,10 @@ what is genuinely missing:
 
 1. **Primary metric & command**: exact single number to optimize, direction
    (`lower` or `higher`), and the exact runnable command that prints it.
-2. **Guardrails**: exact correctness command(s) (tests, typecheck, lint) that
-   must stay green on every kept change, plus any hard constraints.
+2. **Guardrails**: exact correctness command(s) (tests, typecheck, lint — plus
+   an eval suite / quality floor when optimizing LLM, prompt, agent, or
+   retrieval pipelines) that must stay green on every kept change, plus any hard
+   constraints.
 3. **Editable scope**: files/directories allowed to change, and what is
    off-limits (especially benchmark/eval harnesses and test assertions).
 4. **Stop budget**: max iterations (default `12`), consecutive-no-improvement
@@ -107,6 +109,11 @@ Repeat until a stop condition fires:
   explicit user authorization.
 
 ## 5. Review handback
+
+Before handing back a multi-commit or non-trivial branch, run one focused
+pre-merge bug pass over the cumulative diff (`git diff <base>...HEAD`, using an
+independent reviewer if available) to catch edge-case, stale-cache, or
+concurrency bugs that passed the guardrails, and include any confirmed findings.
 
 Present a compact review brief (or `yolo` Override 4's four headings when
 running unattended):

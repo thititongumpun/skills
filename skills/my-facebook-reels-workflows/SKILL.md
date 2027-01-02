@@ -1,7 +1,7 @@
 ---
 name: my-facebook-reels-workflows
 argument-hint: "[sync | <edit request> | deploy <workflows/name.json> | rollback [backup dir]]"
-description: Sync and deploy the Thai-news → Facebook Reels n8n workflows (news khaosod, news thaipbs, news sanook) between the homelab n8n container and the current repo's workflows/ dir — pull the live JSON down, back it up, import an edited copy over ssh + docker compose (pausing it first if executions are queued in Postgres), restart n8n, re-activate it, and prove it is active with a smoke run. Use when the user mentions the reels pipeline, 1minhotspot-worker, fb-auto-reply, khaosod/thaipbs/sanook workflows, or asks to sync, pull, push, edit, or roll back an n8n workflow in the homelab.
+description: Sync, edit, deploy, and roll back Thai-news to Facebook Reels n8n workflows (khaosod, thaipbs, sanook) between homelab n8n and repo workflows/ — pull, backup, drain, import over ssh + docker compose, restart, re-activate, and smoke-test. Use for reels workflows, khaosod/thaipbs/sanook, or homelab n8n workflow deploys.
 ---
 
 # Facebook Reels workflows

@@ -1,7 +1,7 @@
 ---
 name: yolo
-argument-hint: "<task to run unattended>"
-description: You Only Live Once — unattended task execution or overnight numeric-goal optimization (via metric-loop) while the user is away. Asks everything up front in one burst, then goes fully silent — plans and reviews on Fable, executes on cheaper Sonnet subagents (or loops hypotheses keeping only verified metric improvements), records Worked/Didn't work in MEMORY.md, compacts at min(400k, model limit), and finishes with a ponytail + i-have-adhd summary; unsafe or irreversible actions are skipped and logged instead of blocking. Use when the user says "yolo", "/yolo <task>", "do it all while I'm away/eating/sleeping", "run this unattended, don't ask me anything", or wants an overnight numeric-goal optimization loop ("ลองตอนกลางคืน", "metric loop", "optimize overnight"). Claude Code only.
+argument-hint: "[task to run unattended]"
+description: Unattended task execution or overnight numeric-goal optimization (via metric-loop). Asks everything up front once, then runs silently via Fable plan/review and Sonnet executors, skips/logs unsafe actions, updates MEMORY.md, and compacts at 400k. Use for "yolo", "/yolo", "do it while I'm away/sleeping", "unattended", or overnight optimization ("ลองตอนกลางคืน", "optimize overnight"). Claude Code only.
 ---
 
 # yolo — You Only Live Once
@@ -33,8 +33,9 @@ This is the ONLY point yolo may ask the user anything.
 
 Before Phase 1, do a quick codebase scan so you only ask what you genuinely
 can't infer. Then find **everything that could block or fork the run** —
-scope/boundaries, target files or repo, constraints, acceptance criteria, and
-which approach to take when there's a real fork — and ask it all at once with
+scope/boundaries, target files or repo, constraints, acceptance criteria (plus
+eval command/dataset if the task touches LLM/prompt/agent/retrieval behavior),
+and which approach to take when there's a real fork — and ask it all at once with
 `AskUserQuestion`. Batch into as few questions as possible (up to 4 per call,
 multi-select where it fits). Ask now, while the user is still here; a question
 you skip now becomes a guess you own overnight.
@@ -52,8 +53,9 @@ name that doesn't exist, and it fails hours into the run.
 
 ## Override 2 — Model tiers, explicit on every call
 
-autopilot's model split applies unchanged: planner and reviewer
-`model: "fable"`, executors and fix agents `model: "sonnet"`. Never leave
+autopilot's model split applies unchanged: planner, Phase 1 architecture
+reviewer (when triggered), and Phase 3 reviewer `model: "fable"`, executors and
+fix agents `model: "sonnet"`. Never leave
 `model` unset — unattended, an inherited session default silently runs the
 whole plan on whatever the session is on and nobody is awake to notice.
 Unattended raises the bar on the plan: no one can answer a Sonnet

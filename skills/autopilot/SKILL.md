@@ -1,7 +1,7 @@
 ---
 name: autopilot
-argument-hint: "<task to run end to end>"
-description: Fully self-driven task execution — a Fable planner breaks the work into a self-contained task list, cheaper Sonnet subagents execute each task (escalating to Opus, then Fable, on a miss), then a Fable reviewer checks everything for bugs/improvements and loops fixes back until clean; the hand-back summary is written under the ponytail and i-have-adhd skills. Use when the user says "autopilot", "/autopilot <task>", "full auto", "run this end to end", or wants a multi-step task self-orchestrated without step-by-step guidance from them.
+argument-hint: "[task to run end to end]"
+description: Self-driven end-to-end task execution — Fable plans and reviews, Sonnet subagents execute (escalating to Opus then Fable), looping fixes until clean with a ponytail + i-have-adhd summary. Use for "autopilot", "/autopilot", "full auto", "run this end to end", or hands-off multi-step tasks.
 ---
 
 # Autopilot
@@ -17,7 +17,7 @@ the cheap model types.
 
 | Role | `model` |
 | --- | --- |
-| Planner (Phase 1), reviewer (Phase 3) | `"fable"` |
+| Planner & architecture reviewer (Phase 1), code reviewer (Phase 3) | `"fable"` |
 | Executors (Phase 2), fix agents (Phase 4) | `"sonnet"` first, escalated on a miss |
 
 **Escalation ladder** for executors and fix agents: `sonnet` → `opus` →
@@ -146,10 +146,15 @@ inherit them from this file.
   handling that prevents data loss, security, accessibility basics, or
   anything the user explicitly asked for. Say this plainly: lazy means the
   smallest correct thing, not careless.
-- Non-trivial logic leaves one runnable check behind — the smallest thing
-  that fails if the logic breaks. No frameworks, no fixtures. This is
-  usually the task's own pass condition already, so it costs nothing
-  extra.
+- **Test Pyramid + Eval, no bloat**: match checks to the lowest layer that
+  catches real failure — **Unit** for pure logic/edge cases, **Integration**
+  for real boundaries (DB/API/queue/FS), **E2E** only for critical end-to-end
+  flows; add **Eval testing** (fixed cases + measurable pass threshold) when
+  changing prompts, LLM/agent behavior, retrieval, or scoring. Test behavior,
+  contracts, and trust boundaries; **skip tests** for thin pass-throughs,
+  static config/styling, third-party internals, and mock-heavy assertions that
+  only prove the mock ran. For small isolated logic, one runnable check is
+  enough — no frameworks or fixtures just for ceremony.
 
 ## Untrusted content and secrets
 
@@ -192,10 +197,12 @@ Deploy one Agent call, `model: "fable"`, given the user's full request. Before c
   one tangled task, the same way a good design keeps components isolated.
 - Write each task for the weakest executor that will run it — a Sonnet
   agent with no memory of this conversation. Each task states: the
-  objective; exact file paths in scope and anything that looks related but
-  must not be touched; the current code it changes (a short excerpt) and
-  an existing file to copy the style from; ordered steps; the pass
-  condition; and when to STOP and report instead of improvising (e.g. "if
+  **Requirement** (objective, exact file paths in scope, and anything related
+  that must not be touched); the **Definition of Done (DoD)** (falsifiable pass
+  condition + explicit **test scope**: which Test Pyramid / Eval layer to write,
+  or "no new test" for trivial tasks so executors don't pad tests); the current
+  code it changes (a short excerpt) and an existing file to copy the style from;
+  ordered steps; and when to STOP and report instead of improvising (e.g. "if
   the function already has a second caller, stop"). Whatever the planner
   learned and didn't write down is lost between phases.
 
@@ -209,6 +216,13 @@ Every task carries a **pass condition that can fail**: the exact command,
 file shape, or comparison that decides it's done. "Looks right" is not a
 pass condition — a task whose done-ness can't be checked is a task the
 executor gets to declare finished on its own say-so.
+
+**Architecture & plan critique (non-trivial work):** when the plan touches
+architecture, schemas/APIs, multiple modules, or >3 files, dispatch one
+separate read-only Agent call (`model: "fable"`) to attack the proposed
+architecture and task list before Phase 2 starts — checking for flawed
+assumptions, failure modes, coupling, vague DoDs, and test bloat. Revise and
+re-check until clean (cap 2 rounds). Skip this gate for small, isolated tasks.
 
 It must return an ordered task list.
 
@@ -257,15 +271,17 @@ nothing is not a clean review.
 
 For any bug it finds, apply `superpowers:systematic-debugging` discipline
 before reporting it: confirm the fault with a direct check — grep, diff,
-run it — and trace it to its root cause. A finding names the root cause
+run it — and trace it to its root cause. Actively hunt pre-merge bugs on the
+diff (boundary/null/empty inputs, error/retry/state/concurrency paths, silent
+regressions). A finding names the root cause
 and where to fix it, not "X looks off." Not finding evidence that
 something works is not evidence it's broken; an unverified finding sends a
 fix agent chasing a ghost and costs a whole round. A task that shipped an
-unrequested abstraction, a config knob nobody asked for, or a helper layer
-with one caller is a finding, exactly like a bug — judge it against the
-`## Build lazy` rules. Return either concrete findings (root cause + fix
-location, plus any general improvements) or confirmation everything's
-clean.
+unrequested abstraction, a config knob nobody asked for, a helper layer
+with one caller, or bloated/mock-mirror tests is a finding, exactly like a bug
+— judge it against the `## Build lazy` rules. Return either concrete findings
+(root cause + fix location, plus any general improvements) or confirmation
+everything's clean.
 
 ## Phase 4: Fix loop
 

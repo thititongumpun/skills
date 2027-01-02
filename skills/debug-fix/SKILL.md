@@ -101,11 +101,15 @@ editing. Otherwise continue within the requested scope.
 ## Fix and verify
 
 Record the starting staged and unstaged changes, including untracked files.
-For an existing multi-step plan use `executing-plans`. Use
-`test-driven-development` for code fixes. Capture the bug through its public
-behavior, run the regression test and confirm it fails for the reported
-reason. A broken fixture or unrelated build failure gives no such evidence.
-If a test is impractical, record an equivalent before-and-after check.
+For an existing multi-step plan use `executing-plans`. Use `test-driven-development` for code fixes. Capture the bug through its public
+behavior at the lowest **Test Pyramid** layer that reliably reproduces it (Unit
+for pure logic, Integration for DB/API/boundary bugs, E2E only when end-to-end
+is required; an **Eval case** for LLM/prompt/agent regressions). Run the
+regression test and confirm it fails for the reported reason. A broken fixture
+or unrelated build failure gives no such evidence. Keep test scope lean — add
+only the regression test(s) that prove the bug and fix, skipping redundant or
+mock-mirror tests for untouched code. If a test is impractical, record an
+equivalent before-and-after check.
 
 Make the smallest change that corrects the cause. Run the same check again.
 Count a repair attempt when the proposed change is evaluated against the
@@ -129,7 +133,10 @@ Remove temporary instrumentation and check that prior edits remain intact.
 
 Use `verification-before-completion`. Repeat the original scenario, check a
 nearby unaffected case and run relevant project checks. For flaky or slow
-behavior compare repeated runs under the baseline conditions. Review the diff.
+behavior compare repeated runs under the baseline conditions. Review the diff
+— and for non-trivial or high-risk fixes run a focused pre-merge bug pass
+(independent reviewer when authorized) checking adjacent callers, boundary
+inputs, and error paths.
 Report the cause and evidence, changes, checks and remaining uncertainty.
 Distinguish a passing local test from an unverified production outcome.
 For recurring bugs suggest one durable prevention measure. For non-trivial

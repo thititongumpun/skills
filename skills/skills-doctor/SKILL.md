@@ -1,7 +1,7 @@
 ---
 name: skills-doctor
 argument-hint: "[--fix]"
-description: Check which skills in this repo actually work on this machine — reports per skill which is dead or degraded, with the exact install command for each gap; never installs anything itself. Use when a skill needs a tool that isn't there, after a fresh install of these skills, or when the user asks "what do I need to install", "why isn't <skill> working", or runs "/skills-doctor".
+description: Check which repo skills work on this machine — reports dead or degraded skills with exact install commands without installing anything. Use when a tool is missing, after fresh setup, or for "what do I need to install", "why isn't a skill working", or "/skills-doctor".
 ---
 
 # Skills doctor

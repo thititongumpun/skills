@@ -1,6 +1,7 @@
 ---
 description: Check which skills in this repo are missing dependencies
-allowed-tools: Bash(bash:*)
+allowed-tools: Bash(bash */skills-doctor/scripts/doctor.sh*)
+disable-model-invocation: true
 ---
 
 !`bash "${CLAUDE_PLUGIN_ROOT}/skills/skills-doctor/scripts/doctor.sh" || true`
