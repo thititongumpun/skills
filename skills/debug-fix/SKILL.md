@@ -1,6 +1,6 @@
 ---
 name: debug-fix
-description: Diagnose a specific software failure, plan the repair, implement it and verify the result. Use for requests like "debug and fix", "หาสาเหตุ วางแผน แล้วแก้บั๊ก", "แก้เทสต์ที่พัง" or "ช่วยแก้ปัญหานี้ให้จบ". Respect diagnosis-only and plan-only requests. Skip new features and repo-wide bug hunts.
+description: Diagnose a specific software failure, plan the repair, implement it and verify the result. Use for "debug and fix", "why does X fail/return Y", "ขอแผนก่อน", "plan only", "หาสาเหตุ วางแผน แล้วแก้บั๊ก", "แก้เทสต์ที่พัง", or "ช่วยแก้ปัญหานี้ให้จบ". Respect diagnosis-only and plan-only requests; skip new features and repo-wide bug hunts.
 ---
 
 # Debug & Fix
