@@ -134,7 +134,10 @@ def main():
     for target in dict.fromkeys(target.resolve() for target in targets):
         link_skills(target, all_skills)
     for profile in claude_homes(home):
-        link_skills(profile / "skills", all_skills, plugin_skill_names(profile))
+        # A skill the user parked in this profile must not come back on with a sync.
+        parked = {path.name for path in (profile / "skills-disabled").glob("*")}
+        wanted = {name: path for name, path in all_skills.items() if name not in parked}
+        link_skills(profile / "skills", wanted, plugin_skill_names(profile))
     dedupe_codex(home, shared_skills, extra_skills)
 
 

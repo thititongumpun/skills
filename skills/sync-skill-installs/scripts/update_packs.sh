@@ -2,6 +2,8 @@
 # Every pack to latest: all enabled Claude Code plugins, then the npx skill packs in ~/.agents/skills.
 # No repo needed. Missing CLI = that part is skipped, not an error.
 result=0
+# A server that stops answering leaves git waiting for ever, and the update with it: give up after a minute.
+export GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=60
 # Private pack: needs GitHub access on this machine (gh auth login && gh auth setup-git).
 MFEC=thititongumpun/mfec-skills
 mfec_ok=0

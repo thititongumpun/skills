@@ -123,7 +123,8 @@ Claude Code, OpenCode, Cursor, Kiro, Zcode, Copilot, Qwen, Pi, and (for skills
 outside `~/.agents/skills`) Codex (`~/.codex/skills`). For Claude Code,
 it syncs each existing profile at `~/.claude`, `~/.claude-api`, and the directory
 set by `CLAUDE_CONFIG_DIR`, skipping skills supplied by that profile's enabled
-plugins (matching both folder name and frontmatter `name`). The sync preserves
+plugins (matching both folder name and frontmatter `name`) and skills the user
+parked in that profile's `skills-disabled/`. The sync preserves
 existing provider-local skills, with the duplicate cleanup in step 5. Codex uses local
 Superpowers skills from `~/.agents/skills`. Sync never disables local copies
 based on plugin cache contents. With Python 3.11+ it removes the old marked
@@ -139,6 +140,7 @@ no repo needed) and is safe to rerun:
 - **context-mode**: `npm i -g context-mode` if missing, then `context-mode setup --yes`
   (configures every agent it detects; skipped agents = binary not on PATH).
 - **CodeGraph**: official `install.sh` if missing, then `codegraph install -y --target auto`.
+  A CodeGraph block already in `CLAUDE.md`, `AGENTS.md` and the like keeps its text; delete the block to get the current default.
 - **Auto-index**: copies `scripts/codegraph-autoinit.sh` to `~/.local/bin/codegraph-autoinit`
   and registers it as a `startup` SessionStart hook in Claude Code and Codex. It runs
   `codegraph init` in the background for a large git repo (500 or more tracked files;

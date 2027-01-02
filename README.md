@@ -37,15 +37,15 @@ every startup/resume: silent when the third-party skills this repo routes to
 (archify, ppt-master, superpowers) are present, an error naming each missing
 one and its install line when not.
 
-### Large repos only: codegraph
+### Optional: codegraph
 
-In a repo of 500 or more tracked files, `explain-repo`, `debug-fix`
-and `devflow` look code up in a [CodeGraph](https://www.npmjs.com/package/@colbymchenry/codegraph)
-index rather than with grep. Smaller repos use plain search:
+`debug-fix` and `devflow` in any repo with an index, and `explain-repo` in one of
+500 or more tracked files, look code up in a [CodeGraph](https://www.npmjs.com/package/@colbymchenry/codegraph)
+index rather than with grep. Other repos use plain search:
 
 ```bash
 npm install -g @colbymchenry/codegraph
-codegraph init -i        # once per large repo
+codegraph init -i        # once per repo
 ```
 
 `explain-repo` offers to run `init` itself when a large repo has no

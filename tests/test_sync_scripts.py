@@ -23,7 +23,7 @@ class Base(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.home = Path(tmp.name).resolve()
         self.env = {**os.environ, "HOME": str(self.home)}
-        for name in ("CLAUDE_CONFIG_DIR", "CLAUDE_PROJECT_DIR", "CODEGRAPH_MIN_FILES"):
+        for name in ("CLAUDE_CONFIG_DIR", "CLAUDE_PROJECT_DIR", "CODEGRAPH_MIN_FILES", "CODEX_HOME", "XDG_CONFIG_HOME"):
             self.env.pop(name, None)
 
 
@@ -72,6 +72,34 @@ class RetireRenamed(Base):
         for old, new in RENAMED.items():
             self.assertTrue((ROOT / "skills" / new / "SKILL.md").exists(), new)
             self.assertFalse((ROOT / "skills" / old).exists(), old)
+
+
+class Propagate(Base):
+    def test_a_parked_skill_stays_off_in_that_profile_only(self):
+        for name in ("parked", "wanted"):
+            skill(self.home / ".agents/skills" / name, name)
+        for folder in (".claude/skills-disabled", ".claude-api", ".qwen"):
+            (self.home / folder).mkdir(parents=True)
+        (self.home / ".claude/skills-disabled/parked").symlink_to(self.home / ".agents/skills/parked")
+        subprocess.run(["sh", SCRIPTS / "propagate_skills.sh"], env=self.env, cwd=self.home, check=True, capture_output=True)
+        linked = {p: {s.name for s in (self.home / p / "skills").iterdir()} for p in (".claude", ".claude-api", ".qwen")}
+        both = {"parked", "wanted"}
+        self.assertEqual(linked, {".claude": {"wanted"}, ".claude-api": both, ".qwen": both})
+
+
+class UpdatePacks(Base):
+    def test_a_server_that_never_answers_cannot_hang_git(self):
+        stubs = self.home / "bin"
+        stubs.mkdir()
+        for name in ("git", "claude"):
+            (stubs / name).write_text("#!/bin/sh\nexit 1\n")
+        (stubs / "npx").write_text('#!/bin/sh\necho "limit=$GIT_HTTP_LOW_SPEED_LIMIT time=$GIT_HTTP_LOW_SPEED_TIME"\n')
+        for stub in stubs.iterdir():
+            stub.chmod(0o755)
+        out = subprocess.run(["sh", SCRIPTS / "update_packs.sh"], text=True, capture_output=True,
+                             env={**self.env, "PATH": f"{stubs}:{self.env['PATH']}"}).stdout
+        self.assertIn("limit=1000 time=60", out)
+        self.assertNotIn("limit= ", out)
 
 
 class Autoinit(Base):

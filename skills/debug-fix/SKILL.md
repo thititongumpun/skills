@@ -37,11 +37,10 @@ of the `ponytail` skill once. Apply these rules to any authorized handoff too.
   Use `rtk proxy` for raw traces, machine-readable results, and anything
   piped into a search or parser, e.g. `rtk proxy git diff | grep -F "timeout"`.
   Confirm the producer's exit status. A filtered summary can hide failures.
-- Use CodeGraph only in a large repo (500 or more files in `git ls-files | wc -l`)
-  that has an index: start code lookup with `codegraph_explore` or
+- In a repo of any size with a `.codegraph/` index, start code lookup with `codegraph_explore` or
   `codegraph explore "<symbol or question>"`. Trace callers before changing
-  shared code. Check current source for gaps or stale results. In a
-  smaller repo or without an index, skip CodeGraph and use bounded search. Leave indexing to the user.
+  shared code. Check current source for gaps or stale results.
+  Without an index, skip CodeGraph and use bounded search. Leave indexing to the user.
 - Follow the global `Bounded search` rule (`context-mode` cuts results over
   4,096 B): read files with `Read` (`offset: 1` for a whole file; never Bash
   `cat`/`sed -n`/`head` or a `ctx_execute` dump), one command per Bash call (no

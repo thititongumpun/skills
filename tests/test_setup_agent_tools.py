@@ -80,6 +80,24 @@ class SetupAgentTools(unittest.TestCase):
                 self.assertNotIn("old text", text)
                 self.assertIn(f"{heading}\n\nKeep me\n", text)
 
+    def test_own_codegraph_text_survives_the_installer(self):
+        block = "<!-- CODEGRAPH_START -->\n{}\n<!-- CODEGRAPH_END -->\n"
+        own = [self.write(path, "Intro\n\n" + block.format("my rule") + "\n" + block.format("my second rule"))
+               for path in (".claude/CLAUDE.md", ".pi/agent/AGENTS.md", ".config/opencode/AGENTS.md")]
+        fresh = self.write(".codex/AGENTS.md", "Talks about `<!-- CODEGRAPH_START -->`\n")
+        locked = self.write(".other/README.md", "not ours")
+        locked.chmod(0)
+        # like the real installer: one fresh block, whatever was there
+        files = " ".join(f"'{path}'" for path in [*own, fresh])
+        self.stub("codegraph", f"for f in {files}; do echo '{block.format('installer text')}' > \"$f\"; done")
+        self.run_script()
+        for path in own:
+            with self.subTest(path):
+                self.assertIn("my rule", path.read_text())
+                self.assertIn("my second rule", path.read_text())
+                self.assertNotIn("installer text", path.read_text())
+        self.assertIn("installer text", fresh.read_text())
+
     def test_second_run_changes_nothing(self):
         self.write(".claude/settings.json", "{}")
         self.write(".claude/CLAUDE.md", "Intro\n")

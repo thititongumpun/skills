@@ -7,6 +7,7 @@ because the absolute paths below are re-resolved on every run).
   1. context-mode: npm i -g if missing, then `context-mode setup --yes`
      (Claude Code, Codex, Gemini, Qwen, Copilot, ZCode, OpenCode, ... — whatever it detects).
   2. CodeGraph: official install.sh if missing, then `codegraph install -y --target auto`.
+     A CodeGraph block already in an instruction file keeps its text; delete the block to get the current default.
   3. codegraph-autoinit SessionStart hook -> ~/.local/bin, registered in Claude Code + Codex.
   4. Antigravity has no installer in either tool: add both MCP servers to its
      mcp_config.json (native ~/.gemini/antigravity, each T3 Code Antigravity provider home,
@@ -78,11 +79,34 @@ else:
     problems.append("context-mode not on PATH after npm install")
 
 # 2. CodeGraph
+def codegraph_texts():
+    """Instruction files of any agent that already hold a CodeGraph block, with their content."""
+    homes = [os.environ.get(name) for name in (
+        "CLAUDE_CONFIG_DIR", "CODEX_HOME", "QWEN_HOME", "GROK_HOME", "PI_CODING_AGENT_DIR")]
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+    found = {}
+    for home in [*HOME.glob(".*"), *config.glob("*"), *(Path(h).expanduser() for h in homes if h)]:
+        for pattern in ("*.md", "agent/*.md", "rules/*.md"):
+            for md in home.glob(pattern):
+                try:
+                    text = md.read_bytes()
+                except OSError:
+                    continue
+                if re.search(rb"(?m)^[ \t]*<!-- CODEGRAPH_START -->", text):
+                    found[md] = text
+    return found
+
+
 if not shutil.which("codegraph") and not (HOME / ".local/bin/codegraph").exists():
     run("curl -fsSL https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh | sh")
 codegraph = shutil.which("codegraph") or str(HOME / ".local/bin/codegraph")
 if Path(codegraph).exists():
+    own_texts = codegraph_texts()
     run([codegraph, "install", "-y", "--target", "auto"])
+    for md, text in own_texts.items():
+        if md.read_bytes() != text:
+            md.write_bytes(text)
+            print(f"= {md}: kept its own CodeGraph text")
 else:
     problems.append("codegraph missing after install.sh")
 

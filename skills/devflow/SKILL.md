@@ -27,8 +27,10 @@ Check tools once and include the rules in each authorized handoff.
 
 - Use `rtk` for routine commands. Use `rtk proxy` for raw traces, parsers
   and searches over output. Preserve the producer exit status separately.
-- Use CodeGraph only in a large repo (500 or more files in `git ls-files | wc -l`)
-  whose root contains `.codegraph/`: `codegraph_explore` or `codegraph explore` first. Map affected callers and tests before edits.
+- When the repo root contains `.codegraph/`, use `codegraph_explore` first
+  for code navigation at any repo size. If MCP is unavailable, run
+  `codegraph explore`. Use `codegraph node <symbol-or-file>` in the terminal
+  for a single symbol or file. Map affected callers and tests before edits.
   Elsewhere use bounded search. Leave indexing to the user.
 - Follow the global `Bounded search` rule (`context-mode` cuts results over
   4,096 B): read files with `Read` (`offset: 1` for a whole file; never Bash
